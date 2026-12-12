@@ -5,41 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Танковый Прорыв</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: Arial, sans-serif; }
-  body { background: #121518; color: #fff; overflow: hidden; width: 100vw; height: 100vh; }
-  canvas { display: block; cursor: crosshair; }
-  .ov { position: fixed; inset: 0; background: rgba(13, 17, 23, 0.96); display: flex; justify-content: center; align-items: center; z-index: 20; padding: 10px; overflow-y: auto; }
-  .hid { display: none !important; }
-  .box { background: #1c2229; border: 2px solid #384452; border-radius: 10px; padding: 14px; max-width: 860px; width: 100%; max-height: 94vh; overflow-y: auto; }
-  h1 { text-align: center; color: #f0b90b; font-size: 20px; margin-bottom: 8px; }
-  h2 { font-size: 13px; color: #8b949e; margin: 8px 0 4px; border-bottom: 1px solid #30363d; }
-  .bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; background: #14191f; padding: 8px; border-radius: 6px; margin-bottom: 8px; font-size: 13px; }
-  .btn { background: #2ea043; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
-  .btn:disabled { background: #3a4149; color: #777; cursor: not-allowed; }
-  .b-sec { background: #2f3842; border: 1px solid #485461; }
-  .b-gold { background: #d29922; color: #111; }
-  .b-blue { background: #1f6feb; color: #fff; }
-  .b-red { background: #da3633; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 6px; }
-  .card { background: #151a20; border: 2px solid #30363d; border-radius: 6px; padding: 7px; cursor: pointer; font-size: 12px; }
-  .card.act { border-color: #f0b90b; background: #242116; }
-  .card.locked { opacity: 0.55; border-style: dashed; }
-  #hud { position: fixed; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10; font-size: 12px; }
-  .hbox { background: rgba(18, 22, 27, 0.9); border: 1px solid #3b444e; border-radius: 6px; padding: 8px; pointer-events: auto; line-height: 1.45; }
-  .hpw { width: 140px; height: 10px; background: #2b3138; border-radius: 5px; overflow: hidden; margin: 3px 0; }
-  .hpf { height: 100%; background: #2ea043; width: 100%; }
-  #rad { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); background: #0f1912; border: 1px solid #3fb950; color: #7ee787; padding: 5px 12px; border-radius: 12px; font-size: 12px; z-index: 11; }
-  #mob { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
-  #jz { position: fixed; bottom: 20px; left: 20px; width: 110px; height: 110px; background: rgba(255, 255, 255, 0.1); border: 2px solid #fff; border-radius: 50%; pointer-events: auto; touch-action: none; }
-  #jk { position: absolute; width: 44px; height: 44px; background: #f0b90b; border-radius: 50%; top: 31px; left: 31px; }
-  .ma { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; pointer-events: auto; }
-  .tb { width: 64px; height: 64px; border-radius: 50%; border: 2px solid #fff; font-weight: bold; color: #fff; font-size: 10px; }
-  .mbg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; z-index: 30; padding: 12px; }
-  .mbox { background: #1c2229; border: 2px solid #485461; border-radius: 10px; padding: 16px; max-width: 500px; width: 100%; max-height: 88vh; overflow-y: auto; font-size: 13px; }
-  input { width: 100%; padding: 8px; margin: 4px 0 8px; border-radius: 6px; border: 1px solid #485461; background: #0d1117; color: #fff; user-select: text; }
-  .ri { background: #14191f; border: 1px solid #30363d; border-radius: 6px; padding: 8px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .ri.done { border-color: #2ea043; background: #132419; }
-  .hist-box { background: #131c26; border-left: 3px solid #58a6ff; padding: 8px; margin-top: 6px; font-size: 12px; color: #c9d1d9; line-height: 1.4; }
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: Arial, sans-serif; }
+body { background: #121518; color: #fff; overflow: hidden; width: 100vw; height: 100vh; }
+canvas { display: block; cursor: crosshair; }
+.ov { position: fixed; inset: 0; background: rgba(13, 17, 23, 0.96); display: flex; justify-content: center; align-items: center; z-index: 20; padding: 10px; overflow-y: auto; }
+.hid { display: none !important; }
+.box { background: #1c2229; border: 2px solid #384452; border-radius: 10px; padding: 14px; max-width: 860px; width: 100%; max-height: 94vh; overflow-y: auto; }
+h1 { text-align: center; color: #f0b90b; font-size: 20px; margin-bottom: 8px; }
+h2 { font-size: 13px; color: #8b949e; margin: 8px 0 4px; border-bottom: 1px solid #30363d; }
+.bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; background: #14191f; padding: 8px; border-radius: 6px; margin-bottom: 8px; font-size: 13px; }
+.btn { background: #2ea043; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
+.btn:disabled { background: #3a4149; color: #777; cursor: not-allowed; }
+.b-sec { background: #2f3842; border: 1px solid #485461; }
+.b-gold { background: #d29922; color: #111; }
+.b-blue { background: #1f6feb; color: #fff; }
+.b-red { background: #da3633; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 6px; }
+.card { background: #151a20; border: 2px solid #30363d; border-radius: 6px; padding: 7px; cursor: pointer; font-size: 12px; }
+.card.act { border-color: #f0b90b; background: #242116; }
+.card.locked { opacity: 0.55; border-style: dashed; }
+#hud { position: fixed; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10; font-size: 12px; }
+.hbox { background: rgba(18, 22, 27, 0.9); border: 1px solid #3b444e; border-radius: 6px; padding: 8px; pointer-events: auto; line-height: 1.45; }
+.hpw { width: 140px; height: 10px; background: #2b3138; border-radius: 5px; overflow: hidden; margin: 3px 0; }
+.hpf { height: 100%; background: #2ea043; width: 100%; }
+#rad { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); background: #0f1912; border: 1px solid #3fb950; color: #7ee787; padding: 5px 12px; border-radius: 12px; font-size: 12px; z-index: 11; }
+#mob { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
+#jz { position: fixed; bottom: 20px; left: 20px; width: 110px; height: 110px; background: rgba(255, 255, 255, 0.1); border: 2px solid #fff; border-radius: 50%; pointer-events: auto; touch-action: none; }
+#jk { position: absolute; width: 44px; height: 44px; background: #f0b90b; border-radius: 50%; top: 31px; left: 31px; }
+.ma { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; pointer-events: auto; }
+.tb { width: 64px; height: 64px; border-radius: 50%; border: 2px solid #fff; font-weight: bold; color: #fff; font-size: 10px; }
+.mbg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; z-index: 30; padding: 12px; }
+.mbox { background: #1c2229; border: 2px solid #485461; border-radius: 10px; padding: 16px; max-width: 500px; width: 100%; max-height: 88vh; overflow-y: auto; font-size: 13px; }
+input { width: 100%; padding: 8px; margin: 4px 0 8px; border-radius: 6px; border: 1px solid #485461; background: #0d1117; color: #fff; user-select: text; }
+.ri { background: #14191f; border: 1px solid #30363d; border-radius: 6px; padding: 8px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ri.done { border-color: #2ea043; background: #132419; }
+.hist-box { background: #131c26; border-left: 3px solid #58a6ff; padding: 8px; margin-top: 6px; font-size: 12px; color: #c9d1d9; line-height: 1.4; }
 </style>
 </head>
 <body>
@@ -73,7 +73,7 @@
       <div class="card locked" data-tk="bt5" id="card_bt5" onclick="pkTank('bt5',this)"><b>БТ-5 [7 очков]</b><br>Открой в Магазине за 7 очков</div>
       <div class="card locked" data-tk="kv2" id="card_kv2" onclick="pkTank('kv2',this)"><b>КВ-2 [15 очков]</b><br>Открой в Магазине за 15 очков</div>
       <div class="card locked" data-tk="is1" id="card_is1" onclick="pkTank('is1',this)"><b>ИС-1 [Ветка]</b><br>Войди в аккаунт и открой в Ветке прокачки</div>
-      <div class="card locked" data-tk="is2" id="card_is2" onclick="pkTank('is2',this)"><b>ИС-2 [Ветка]</b><br>Открой в Ветке прокачки (150 убийств)</div>
+      <div class="card locked" data-tk="is2" id="card_is2" onclick="pkTank('is2',this)"><b>ИС-2 [Ветка]</b><br>Убей 150 танков на ИС-1</div>
     </div>
 
     <h2>3. Режим и враги</h2>
@@ -238,7 +238,7 @@ var AC = [
 
 function defD() {
   return {
-    st: { k: 0, t: 0, d: 0, r: 0, a: 0, f: 0 },
+    st: { k: 0, is1k: 0, t: 0, d: 0, r: 0, a: 0, f: 0 },
     sp: 0,
     unlocked: { bt5: false, kv2: false, is1: false, is2: false },
     camos: { none: true, forest: false, winter: false, desert: false, tiger: false },
@@ -260,6 +260,7 @@ var ud = defD();
 
 function fixUserData(raw) {
   var d = Object.assign(defD(), raw || {});
+  if (typeof d.st.is1k !== 'number') d.st.is1k = 0;
   if (!d.unlocked) d.unlocked = { bt5: false, kv2: false, is1: false, is2: false };
   if (!d.camos) d.camos = { none: true, forest: false, winter: false, desert: false, tiger: false };
   if (!d.activeCamo) d.activeCamo = 'none';
@@ -310,7 +311,7 @@ function updM() {
     { id: 'card_bt5', key: 'bt5', ok: '<b>БТ-5</b><br>Очень быстрый, 9 ХП, заряд в 1.2x быстрее Т-34', no: '<b>БТ-5 [7 очков]</b><br>Открой в Магазине' },
     { id: 'card_kv2', key: 'kv2', ok: '<b>КВ-2</b><br>15 ХП, заряд 7с, 100% БК + фугас 3м (50% ХП)', no: '<b>КВ-2 [15 очков]</b><br>Открой в Магазине' },
     { id: 'card_is1', key: 'is1', ok: '<b>ИС-1</b><br>12 ХП, как КВ-2 + переключение на пулемёт [Q]', no: '<b>ИС-1 [Ветка]</b><br>Войди в аккаунт и открой в Ветке прокачки' },
-    { id: 'card_is2', key: 'is2', ok: '<b>ИС-2</b><br>14 ХП, заряд 5с (1/3 ХП врага) + пулемёт [Q]', no: '<b>ИС-2 [Ветка]</b><br>Открой в Ветке (150 убийств)' }
+    { id: 'card_is2', key: 'is2', ok: '<b>ИС-2</b><br>14 ХП, заряд 5с (1/3 ХП врага) + пулемёт [Q]', no: '<b>ИС-2 [Ветка]</b><br>Убей 150 танков на ИС-1' }
   ];
   locks.forEach(function(item) {
     var el = document.getElementById(item.id);
@@ -390,7 +391,7 @@ function claimIs1() {
 }
 
 function claimIs2() {
-  if (!usr || !ud.unlocked.is1 || ud.unlocked.is2 || ud.st.k < 150) return;
+  if (!usr || !ud.unlocked.is1 || ud.unlocked.is2 || ud.st.is1k < 150) return;
   ud.unlocked.is2 = true;
   sv();
   renderTree();
@@ -410,9 +411,9 @@ function renderTree() {
   if (ud.unlocked.is1) {
     html += '<div class="hist-box"><b>Историческая справка (ИС-1):</b> ИС-1 (он же ИС-85 или Объект 237) — первый серийный тяжёлый танк семейства «Иосиф Сталин», принятый на вооружение 4 сентября 1943 года. Создавался для борьбы с тяжёлыми немецкими танками «Тигр» и «Пантера».</div>';
 
-    var kCur = ud.st.k;
-    html += '<div class="ri ' + (ud.unlocked.is2 ? 'done' : '') + '" style="margin-top:10px"><div><b>2. Тяжёлый танк ИС-2</b> (14 ХП, заряд 5с — сносит 1/3 ХП врага, пулемёт [Q])<br><small>Условие: уничтожить 150 танков (' + Math.min(kCur, 150) + ' / 150)</small></div>' +
-      (ud.unlocked.is2 ? '<b style="color:#3fb950">Получен</b>' : '<button type="button" class="btn" ' + (kCur < 150 ? 'disabled' : '') + ' onclick="claimIs2()">Открыть ИС-2</button>') + '</div>';
+    var kIs1 = ud.st.is1k || 0;
+    html += '<div class="ri ' + (ud.unlocked.is2 ? 'done' : '') + '" style="margin-top:10px"><div><b>2. Тяжёлый танк ИС-2</b> (14 ХП, заряд 5с — сносит 1/3 ХП врага, пулемёт [Q])<br><small>Условие: убить 150 врагов <b>играя на ИС-1</b> (' + Math.min(kIs1, 150) + ' / 150)</small></div>' +
+      (ud.unlocked.is2 ? '<b style="color:#3fb950">Получен</b>' : '<button type="button" class="btn" ' + (kIs1 < 150 ? 'disabled' : '') + ' onclick="claimIs2()">Открыть ИС-2</button>') + '</div>';
 
     if (ud.unlocked.is2) {
       html += '<div class="hist-box"><b>Историческая справка (ИС-2):</b> ИС-2 (Объект 240) — советский тяжёлый танк периода Великой Отечественной войны, принятый на вооружение 31 октября 1943 года. Оснащённый мощнейшей 122-мм пушкой Д-25Т, он стал самым сильным серийным тяжёлым танком СССР и сыграл решающую роль при штурме городов-крепостей.</div>';
@@ -425,7 +426,8 @@ function opProf() {
   document.getElementById('pN').textContent = usr || 'Гость';
   var s = ud.st;
   document.getElementById('pB').innerHTML =
-    'Уничтожено врагов: <b>' + s.k + '</b><br>' +
+    'Уничтожено врагов всего: <b>' + s.k + '</b><br>' +
+    'Уничтожено врагов на ИС-1: <b>' + (s.is1k || 0) + '</b><br>' +
     'Сбито гусениц: <b>' + s.t + '</b><br>' +
     'Тебя уничтожили: <b>' + s.d + '</b><br>' +
     'Ремонтов: <b>' + s.r + '</b><br>' +
@@ -462,8 +464,7 @@ function rShop() {
   var p = pts();
   document.getElementById('sP').textContent = p;
 
-  document.getElementById('sUnlockBox').innerHTML =
-    '<div class="ri"><div><b>Танк БТ-5</b> (9 ХП, заряд в 1.2x быстрее Т-34)</div>' +
+  var hUnlock = '';
 var cv = document.getElementById('cvs');
 var cx = cv.getContext('2d');
 function rs() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
@@ -584,7 +585,6 @@ function go() {
   lT = performance.now();
   requestAnimationFrame(lp);
 }
-
 function exMenu() {
   run = 0;
   sv();
@@ -961,7 +961,11 @@ function upd(dt) {
 
 function klE(i) {
   aTx(en[i].x, en[i].y, 'УБИТ!', '#3fb950');
-  en.splice(i, 1); sk++; ud.st.k++; sv();
+  en.splice(i, 1); sk++; ud.st.k++;
+  if (pl && pl.kind === 'is1') {
+    ud.st.is1k = (ud.st.is1k || 0) + 1;
+  }
+  sv();
 }
 
 function drw() {
@@ -991,9 +995,6 @@ function drw() {
       cx.fillStyle = '#da3633';
       cx.fillRect(cp.x + 2, cp.y - 45, 32, 20);
     } else if (cp.prog > 0) {
-      cx.fillStyle = '#f0b90b';
-      cx.font = 'bold 14px Arial';
-      cx.textAlign = 'center';
 </script>
 </body>
 </html>
