@@ -10,7 +10,7 @@
   canvas { display: block; cursor: crosshair; }
   .ov { position: fixed; inset: 0; background: rgba(13, 17, 23, 0.96); display: flex; justify-content: center; align-items: center; z-index: 20; padding: 10px; overflow-y: auto; }
   .hid { display: none !important; }
-  .box { background: #1c2229; border: 2px solid #384452; border-radius: 10px; padding: 14px; max-width: 820px; width: 100%; max-height: 94vh; overflow-y: auto; }
+  .box { background: #1c2229; border: 2px solid #384452; border-radius: 10px; padding: 14px; max-width: 860px; width: 100%; max-height: 94vh; overflow-y: auto; }
   h1 { text-align: center; color: #f0b90b; font-size: 20px; margin-bottom: 8px; }
   h2 { font-size: 13px; color: #8b949e; margin: 8px 0 4px; border-bottom: 1px solid #30363d; }
   .bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; background: #14191f; padding: 8px; border-radius: 6px; margin-bottom: 8px; font-size: 13px; }
@@ -18,26 +18,28 @@
   .btn:disabled { background: #3a4149; color: #777; cursor: not-allowed; }
   .b-sec { background: #2f3842; border: 1px solid #485461; }
   .b-gold { background: #d29922; color: #111; }
+  .b-blue { background: #1f6feb; color: #fff; }
   .b-red { background: #da3633; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 6px; }
   .card { background: #151a20; border: 2px solid #30363d; border-radius: 6px; padding: 7px; cursor: pointer; font-size: 12px; }
   .card.act { border-color: #f0b90b; background: #242116; }
   .card.locked { opacity: 0.55; border-style: dashed; }
   #hud { position: fixed; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10; font-size: 12px; }
-  .hbox { background: rgba(18, 22, 27, 0.9); border: 1px solid #3b444e; border-radius: 6px; padding: 8px; pointer-events: auto; line-height: 1.4; }
+  .hbox { background: rgba(18, 22, 27, 0.9); border: 1px solid #3b444e; border-radius: 6px; padding: 8px; pointer-events: auto; line-height: 1.45; }
   .hpw { width: 140px; height: 10px; background: #2b3138; border-radius: 5px; overflow: hidden; margin: 3px 0; }
   .hpf { height: 100%; background: #2ea043; width: 100%; }
   #rad { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); background: #0f1912; border: 1px solid #3fb950; color: #7ee787; padding: 5px 12px; border-radius: 12px; font-size: 12px; z-index: 11; }
   #mob { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
   #jz { position: fixed; bottom: 20px; left: 20px; width: 110px; height: 110px; background: rgba(255, 255, 255, 0.1); border: 2px solid #fff; border-radius: 50%; pointer-events: auto; touch-action: none; }
   #jk { position: absolute; width: 44px; height: 44px; background: #f0b90b; border-radius: 50%; top: 31px; left: 31px; }
-  .ma { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
-  .tb { width: 66px; height: 66px; border-radius: 50%; border: 2px solid #fff; font-weight: bold; color: #fff; font-size: 11px; }
+  .ma { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; pointer-events: auto; }
+  .tb { width: 64px; height: 64px; border-radius: 50%; border: 2px solid #fff; font-weight: bold; color: #fff; font-size: 10px; }
   .mbg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; z-index: 30; padding: 12px; }
-  .mbox { background: #1c2229; border: 2px solid #485461; border-radius: 10px; padding: 16px; max-width: 460px; width: 100%; max-height: 85vh; overflow-y: auto; font-size: 13px; }
+  .mbox { background: #1c2229; border: 2px solid #485461; border-radius: 10px; padding: 16px; max-width: 500px; width: 100%; max-height: 88vh; overflow-y: auto; font-size: 13px; }
   input { width: 100%; padding: 8px; margin: 4px 0 8px; border-radius: 6px; border: 1px solid #485461; background: #0d1117; color: #fff; user-select: text; }
   .ri { background: #14191f; border: 1px solid #30363d; border-radius: 6px; padding: 8px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .ri.done { border-color: #2ea043; background: #132419; }
+  .hist-box { background: #131c26; border-left: 3px solid #58a6ff; padding: 8px; margin-top: 6px; font-size: 12px; color: #c9d1d9; line-height: 1.4; }
 </style>
 </head>
 <body>
@@ -47,9 +49,10 @@
   <div class="box">
     <h1>Танковый Прорыв</h1>
     <div class="bar">
-      <div>Игрок: <b id="lAcc" style="color:#f0b90b">Гость</b> | Очки: <b id="lPts" style="color:#58a6ff">0</b></div>
+      <div>Игрок: <b id="lAcc" style="color:#f0b90b">Гость</b> | Очки: <b id="lPts" style="color:#58a6ff">0</b> | Камуфляж: <b id="lCamo" style="color:#7ee787">Стандарт</b></div>
       <div style="display:flex;gap:4px;flex-wrap:wrap">
         <button type="button" class="btn b-sec" onclick="shM('mAuth')">Аккаунт</button>
+        <button type="button" class="btn b-blue" onclick="opTree()">Ветка прокачки</button>
         <button type="button" class="btn b-sec" onclick="opProf()">Профиль</button>
         <button type="button" class="btn b-gold" onclick="opShop()">Магазин</button>
         <button type="button" class="btn b-sec" onclick="opAch()">Достижения</button>
@@ -58,17 +61,19 @@
 
     <h2>1. Управление</h2>
     <div class="grid">
-      <div class="card act" onclick="pk('dev','pc',this)"><b>ПК (WASD + Мышь)</b><br>Выстрел ЛКМ/Пробел, ремонт R</div>
+      <div class="card act" onclick="pk('dev','pc',this)"><b>ПК (WASD + Мышь)</b><br>Выстрел ЛКМ/Пробел, ремонт R, пулемёт Q</div>
       <div class="card" onclick="pk('dev','mob',this)"><b>Телефон</b><br>Джойстик и кнопки на экране</div>
     </div>
 
-    <h2>2. Танк (новые танки открываются в Магазине)</h2>
+    <h2>2. Танк</h2>
     <div class="grid" id="tankCards">
       <div class="card act" data-tk="t34" onclick="pkTank('t34',this)"><b>Т-34</b><br>Быстрый, 7 ХП, 3 выстр., 2с</div>
       <div class="card" data-tk="t3485" onclick="pkTank('t3485',this)"><b>Т-34-85</b><br>Средний, 10 ХП, 2 выстр., 3с</div>
       <div class="card" data-tk="t90" onclick="pkTank('t90',this)"><b>Т-90</b><br>Тяжёлый, 15 ХП, 1 выстр., 4с</div>
-      <div class="card locked" data-tk="bt5" id="card_bt5" onclick="pkTank('bt5',this)"><b>БТ-5 [7 очков]</b><br>Очень быстрый, 9 ХП, заряд в 1.2x быстрее Т-34</div>
-      <div class="card locked" data-tk="kv2" id="card_kv2" onclick="pkTank('kv2',this)"><b>КВ-2 [15 очков]</b><br>15 ХП, заряд 7с, 100% подрыв БК + фугас 3м (50% ХП)</div>
+      <div class="card locked" data-tk="bt5" id="card_bt5" onclick="pkTank('bt5',this)"><b>БТ-5 [7 очков]</b><br>Открой в Магазине за 7 очков</div>
+      <div class="card locked" data-tk="kv2" id="card_kv2" onclick="pkTank('kv2',this)"><b>КВ-2 [15 очков]</b><br>Открой в Магазине за 15 очков</div>
+      <div class="card locked" data-tk="is1" id="card_is1" onclick="pkTank('is1',this)"><b>ИС-1 [Ветка]</b><br>Войди в аккаунт и открой в Ветке прокачки</div>
+      <div class="card locked" data-tk="is2" id="card_is2" onclick="pkTank('is2',this)"><b>ИС-2 [Ветка]</b><br>Открой в Ветке прокачки (150 убийств)</div>
     </div>
 
     <h2>3. Режим и враги</h2>
@@ -102,13 +107,15 @@
     <div><b id="hTk">Т-34</b> | Броня: <b id="hArm" style="color:#58a6ff">7/7</b></div>
     <div class="hpw"><div id="hBar" class="hpf"></div></div>
     <div>Заряд: <b id="hRel">Готов</b> | Гусеницы: <b id="hTrk" style="color:#3fb950">Целы</b></div>
+    <div id="hWeaponMode" style="color:#7ee787;font-weight:bold"></div>
     <div id="hMg" style="color:#f0b90b;font-weight:bold"></div>
   </div>
   <div class="hbox" style="text-align:right">
     <div id="hTim" style="color:#f0b90b;font-weight:bold">02:00</div>
     <div id="hDomInfo" style="color:#ff7b72;font-weight:bold"></div>
     <div>Убито: <b id="hKil">0</b> | Очки: <b id="hPts" style="color:#58a6ff">0</b></div>
-    <div style="margin-top:4px">
+    <div style="margin-top:4px;display:flex;gap:4px;justify-content:flex-end;flex-wrap:wrap">
+      <button type="button" id="bSwitchWpn" class="btn b-blue hid" style="padding:4px 8px" onclick="switchWeapon()">Пулемёт [Q]</button>
       <button type="button" id="bHeal" class="btn" style="padding:4px 8px" onclick="heal()">Ремонт [R]</button>
       <button type="button" class="btn b-red" style="padding:4px 8px" onclick="exMenu()">Меню</button>
     </div>
@@ -118,6 +125,7 @@
 <div id="mob" class="hid">
   <div id="jz"><div id="jk"></div></div>
   <div class="ma">
+    <button type="button" id="bMobWpn" class="tb hid" style="background:#1f6feb" onclick="switchWeapon()">ПУШКА/<br>ПУЛЕМЁТ</button>
     <button type="button" class="tb" style="background:#2ea043" onclick="heal()">РЕМОНТ</button>
     <button type="button" class="tb" style="background:#da3633" ontouchstart="mFire(event)" onclick="mFire(event)">ОГОНЬ</button>
   </div>
@@ -125,13 +133,24 @@
 
 <div id="mAuth" class="mbg hid">
   <div class="mbox">
-    <h2>Аккаунт</h2>
+    <h2>Аккаунт (автосохранение при перезаходе)</h2>
     <input id="iN" placeholder="Ник">
     <input id="iP" type="password" placeholder="Пароль">
     <div id="aMsg" style="margin-bottom:8px"></div>
-    <button type="button" class="btn" onclick="reg()">Создать аккаунт</button>
-    <button type="button" class="btn b-gold" onclick="log()">Зарегистрироваться / Войти</button>
-    <button type="button" class="btn b-sec" onclick="clM('mAuth')">Закрыть</button>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="btn" onclick="reg()">Создать аккаунт</button>
+      <button type="button" class="btn b-gold" onclick="log()">Войти</button>
+      <button type="button" class="btn b-red" onclick="logoutAcc()">Выйти из аккаунта</button>
+      <button type="button" class="btn b-sec" onclick="clM('mAuth')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div id="mTree" class="mbg hid">
+  <div class="mbox">
+    <h2>Ветка прокачки (Тяжёлые танки ИС)</h2>
+    <div id="treeBody"></div>
+    <button type="button" class="btn b-sec" style="margin-top:10px;width:100%" onclick="clM('mTree')">Закрыть</button>
   </div>
 </div>
 
@@ -147,12 +166,17 @@
   <div class="mbox">
     <h2>Магазин (Очков: <span id="sP">0</span>)</h2>
     <div id="sUnlockBox" style="margin:8px 0"></div>
-    <div style="display:flex;gap:4px;flex-wrap:wrap;margin:8px 0">
+    <h2 style="margin-top:10px">Камуфляжи (любой узор за 1 очко)</h2>
+    <div id="sCamoBox" style="margin:6px 0"></div>
+    <h2 style="margin-top:10px">Улучшения характеристик</h2>
+    <div style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0">
       <button type="button" class="btn b-sec" onclick="sTk('t34')">Т-34</button>
       <button type="button" class="btn b-sec" onclick="sTk('t3485')">Т-34-85</button>
       <button type="button" class="btn b-sec" onclick="sTk('t90')">Т-90</button>
       <button type="button" class="btn b-sec" onclick="sTk('bt5')">БТ-5</button>
       <button type="button" class="btn b-sec" onclick="sTk('kv2')">КВ-2</button>
+      <button type="button" class="btn b-sec" onclick="sTk('is1')">ИС-1</button>
+      <button type="button" class="btn b-sec" onclick="sTk('is2')">ИС-2</button>
     </div>
     <div id="sB"></div>
     <button type="button" class="btn b-sec" style="margin-top:10px;width:100%" onclick="clM('mShop')">Закрыть</button>
@@ -180,8 +204,18 @@ var TKS = {
   t3485: { n: 'Т-34-85', hp: 10, sp: 170, tr: 2.6, rl: 3.0,     st: 2, c: '#3e6b2c' },
   t90:   { n: 'Т-90',    hp: 15, sp: 115, tr: 1.7, rl: 4.0,     st: 1, c: '#2f5224' },
   bt5:   { n: 'БТ-5',    hp: 9,  sp: 245, tr: 3.6, rl: 2.0/1.2, st: 3, c: '#5a8f3d' },
-  kv2:   { n: 'КВ-2',    hp: 15, sp: 115, tr: 1.7, rl: 7.0,     st: 1, c: '#334d26' }
+  kv2:   { n: 'КВ-2',    hp: 15, sp: 115, tr: 1.7, rl: 7.0,     st: 1, c: '#334d26' },
+  is1:   { n: 'ИС-1',    hp: 12, sp: 115, tr: 1.7, rl: 7.0,     st: 1, c: '#3b5c2b', hasSwitchMg: true },
+  is2:   { n: 'ИС-2',    hp: 14, sp: 95,  tr: 1.5, rl: 5.0,     st: 3, c: '#2d4721', hasSwitchMg: true }
 };
+
+var CAMOS = [
+  { id: 'none',   name: 'Стандарт (без узора)', cost: 0 },
+  { id: 'forest', name: 'Лесные полосы',        cost: 1 },
+  { id: 'winter', name: 'Зимний пиксель',       cost: 1 },
+  { id: 'desert', name: 'Пустынные пятна',      cost: 1 },
+  { id: 'tiger',  name: 'Тигровый оскал',       cost: 1 }
+];
 
 var PH = [
   'Скоро будем!',
@@ -206,13 +240,17 @@ function defD() {
   return {
     st: { k: 0, t: 0, d: 0, r: 0, a: 0, f: 0 },
     sp: 0,
-    unlocked: { bt5: false, kv2: false },
+    unlocked: { bt5: false, kv2: false, is1: false, is2: false },
+    camos: { none: true, forest: false, winter: false, desert: false, tiger: false },
+    activeCamo: 'none',
     up: {
       t34:   { a: 0, t: 0, r: 0 },
       t3485: { a: 0, t: 0, r: 0 },
       t90:   { a: 0, t: 0, r: 0 },
       bt5:   { a: 0, t: 0, r: 0 },
-      kv2:   { a: 0, t: 0, r: 0 }
+      kv2:   { a: 0, t: 0, r: 0 },
+      is1:   { a: 0, t: 0, r: 0 },
+      is2:   { a: 0, t: 0, r: 0 }
     }
   };
 }
@@ -222,15 +260,32 @@ var ud = defD();
 
 function fixUserData(raw) {
   var d = Object.assign(defD(), raw || {});
-  if (!d.unlocked) d.unlocked = { bt5: false, kv2: false };
-  if (!d.up.bt5) d.up.bt5 = { a: 0, t: 0, r: 0 };
-  if (!d.up.kv2) d.up.kv2 = { a: 0, t: 0, r: 0 };
+  if (!d.unlocked) d.unlocked = { bt5: false, kv2: false, is1: false, is2: false };
+  if (!d.camos) d.camos = { none: true, forest: false, winter: false, desert: false, tiger: false };
+  if (!d.activeCamo) d.activeCamo = 'none';
+  ['t34', 't3485', 't90', 'bt5', 'kv2', 'is1', 'is2'].forEach(function(k) {
+    if (!d.up[k]) d.up[k] = { a: 0, t: 0, r: 0 };
+  });
   return d;
+}
+
+function loadSavedSession() {
+  try {
+    var savedNick = localStorage.getItem('tk_cur_user');
+    if (savedNick) {
+      var a = JSON.parse(localStorage.getItem('tk_ac') || '{}');
+      if (a[savedNick]) {
+        usr = savedNick;
+        ud = fixUserData(a[savedNick].d);
+      }
+    }
+  } catch (e) {}
 }
 
 function sv() {
   if (usr) {
     try {
+      localStorage.setItem('tk_cur_user', usr);
       var a = JSON.parse(localStorage.getItem('tk_ac') || '{}');
       if (a[usr]) {
         a[usr].d = ud;
@@ -248,23 +303,25 @@ function pts() {
 function updM() {
   document.getElementById('lAcc').textContent = usr || 'Гость';
   document.getElementById('lPts').textContent = pts();
+  var cmObj = CAMOS.find(function(x) { return x.id === ud.activeCamo; });
+  document.getElementById('lCamo').textContent = cmObj ? cmObj.name : 'Стандарт';
 
-  var cBt = document.getElementById('card_bt5');
-  var cKv = document.getElementById('card_kv2');
-  if (ud.unlocked.bt5) {
-    cBt.classList.remove('locked');
-    cBt.innerHTML = '<b>БТ-5</b><br>Очень быстрый, 9 ХП, заряд в 1.2x быстрее Т-34';
-  } else {
-    cBt.classList.add('locked');
-    cBt.innerHTML = '<b>БТ-5 [Купить: 7 очков]</b><br>Открой в Магазине за 7 очков';
-  }
-  if (ud.unlocked.kv2) {
-    cKv.classList.remove('locked');
-    cKv.innerHTML = '<b>КВ-2</b><br>15 ХП, заряд 7с, 100% БК + фугас 3м (50% ХП)';
-  } else {
-    cKv.classList.add('locked');
-    cKv.innerHTML = '<b>КВ-2 [Купить: 15 очков]</b><br>Открой в Магазине за 15 очков';
-  }
+  var locks = [
+    { id: 'card_bt5', key: 'bt5', ok: '<b>БТ-5</b><br>Очень быстрый, 9 ХП, заряд в 1.2x быстрее Т-34', no: '<b>БТ-5 [7 очков]</b><br>Открой в Магазине' },
+    { id: 'card_kv2', key: 'kv2', ok: '<b>КВ-2</b><br>15 ХП, заряд 7с, 100% БК + фугас 3м (50% ХП)', no: '<b>КВ-2 [15 очков]</b><br>Открой в Магазине' },
+    { id: 'card_is1', key: 'is1', ok: '<b>ИС-1</b><br>12 ХП, как КВ-2 + переключение на пулемёт [Q]', no: '<b>ИС-1 [Ветка]</b><br>Войди в аккаунт и открой в Ветке прокачки' },
+    { id: 'card_is2', key: 'is2', ok: '<b>ИС-2</b><br>14 ХП, заряд 5с (1/3 ХП врага) + пулемёт [Q]', no: '<b>ИС-2 [Ветка]</b><br>Открой в Ветке (150 убийств)' }
+  ];
+  locks.forEach(function(item) {
+    var el = document.getElementById(item.id);
+    if (ud.unlocked[item.key]) {
+      el.classList.remove('locked');
+      el.innerHTML = item.ok;
+    } else {
+      el.classList.add('locked');
+      el.innerHTML = item.no;
+    }
+  });
 }
 
 function reg() {
@@ -273,12 +330,12 @@ function reg() {
   var m = document.getElementById('aMsg');
   if (!n || !p) { m.style.color = '#f85149'; m.textContent = 'Введи ник и пароль'; return; }
   var a = JSON.parse(localStorage.getItem('tk_ac') || '{}');
-  if (a[n]) { m.style.color = '#f85149'; m.textContent = 'Ник занят'; return; }
+  if (a[n]) { m.style.color = '#f85149'; m.textContent = 'Ник занят! Нажми «Войти».'; return; }
   a[n] = { p: p, d: defD() };
   localStorage.setItem('tk_ac', JSON.stringify(a));
   usr = n; ud = fixUserData(a[n].d);
-  m.style.color = '#3fb950'; m.textContent = 'Создано!';
-  updM();
+  sv();
+  m.style.color = '#3fb950'; m.textContent = 'Аккаунт создан и сохранён!';
   setTimeout(function() { clM('mAuth'); }, 500);
 }
 
@@ -287,11 +344,19 @@ function log() {
   var p = document.getElementById('iP').value.trim();
   var m = document.getElementById('aMsg');
   var a = JSON.parse(localStorage.getItem('tk_ac') || '{}');
-  if (!a[n] || a[n].p !== p) { m.style.color = '#f85149'; m.textContent = 'Ошибка входа'; return; }
+  if (!a[n] || a[n].p !== p) { m.style.color = '#f85149'; m.textContent = 'Неверный ник или пароль'; return; }
   usr = n; ud = fixUserData(a[n].d);
-  m.style.color = '#3fb950'; m.textContent = 'Вход выполнен!';
-  updM();
+  sv();
+  m.style.color = '#3fb950'; m.textContent = 'Вход выполнен! Прогресс загружен.';
   setTimeout(function() { clM('mAuth'); }, 500);
+}
+
+function logoutAcc() {
+  usr = null;
+  ud = defD();
+  try { localStorage.removeItem('tk_cur_user'); } catch (e) {}
+  updM();
+  clM('mAuth');
 }
 
 var cf = { dev: 'pc', tk: 't34', md: 'hold', fc: 'nato', df: '1', mp: 'field' };
@@ -304,13 +369,57 @@ function pk(k, v, el) {
 }
 
 function pkTank(tk, el) {
-  if (tk === 'bt5' && !ud.unlocked.bt5) { opShop(); return; }
-  if (tk === 'kv2' && !ud.unlocked.kv2) { opShop(); return; }
+  if ((tk === 'bt5' || tk === 'kv2') && !ud.unlocked[tk]) { opShop(); return; }
+  if ((tk === 'is1' || tk === 'is2') && !ud.unlocked[tk]) { opTree(); return; }
   pk('tk', tk, el);
 }
 
 function shM(id) { document.getElementById(id).classList.remove('hid'); }
 function clM(id) { document.getElementById(id).classList.add('hid'); }
+
+function opTree() {
+  renderTree();
+  shM('mTree');
+}
+
+function claimIs1() {
+  if (!usr || ud.unlocked.is1) return;
+  ud.unlocked.is1 = true;
+  sv();
+  renderTree();
+}
+
+function claimIs2() {
+  if (!usr || !ud.unlocked.is1 || ud.unlocked.is2 || ud.st.k < 150) return;
+  ud.unlocked.is2 = true;
+  sv();
+  renderTree();
+}
+
+function renderTree() {
+  var box = document.getElementById('treeBody');
+  if (!usr) {
+    box.innerHTML = '<div class="ri"><div><b>Войди в аккаунт!</b><br>Танк ИС-1 выдаётся бесплатно всем игрокам, вошедшим в свой аккаунт.</div><button type="button" class="btn b-gold" onclick="clM(\'mTree\');shM(\'mAuth\')">Войти</button></div>';
+    return;
+  }
+
+  var html = '';
+  html += '<div class="ri ' + (ud.unlocked.is1 ? 'done' : '') + '"><div><b>1. Тяжёлый танк ИС-1</b> (12 ХП, 100% БК + фугас 3м, пулемёт [Q])</div>' +
+    (ud.unlocked.is1 ? '<b style="color:#3fb950">Получен</b>' : '<button type="button" class="btn" onclick="claimIs1()">Получить бесплатно</button>') + '</div>';
+
+  if (ud.unlocked.is1) {
+    html += '<div class="hist-box"><b>Историческая справка (ИС-1):</b> ИС-1 (он же ИС-85 или Объект 237) — первый серийный тяжёлый танк семейства «Иосиф Сталин», принятый на вооружение 4 сентября 1943 года. Создавался для борьбы с тяжёлыми немецкими танками «Тигр» и «Пантера».</div>';
+
+    var kCur = ud.st.k;
+    html += '<div class="ri ' + (ud.unlocked.is2 ? 'done' : '') + '" style="margin-top:10px"><div><b>2. Тяжёлый танк ИС-2</b> (14 ХП, заряд 5с — сносит 1/3 ХП врага, пулемёт [Q])<br><small>Условие: уничтожить 150 танков (' + Math.min(kCur, 150) + ' / 150)</small></div>' +
+      (ud.unlocked.is2 ? '<b style="color:#3fb950">Получен</b>' : '<button type="button" class="btn" ' + (kCur < 150 ? 'disabled' : '') + ' onclick="claimIs2()">Открыть ИС-2</button>') + '</div>';
+
+    if (ud.unlocked.is2) {
+      html += '<div class="hist-box"><b>Историческая справка (ИС-2):</b> ИС-2 (Объект 240) — советский тяжёлый танк периода Великой Отечественной войны, принятый на вооружение 31 октября 1943 года. Оснащённый мощнейшей 122-мм пушкой Д-25Т, он стал самым сильным серийным тяжёлым танком СССР и сыграл решающую роль при штурме городов-крепостей.</div>';
+    }
+  }
+  box.innerHTML = html;
+}
 
 function opProf() {
   document.getElementById('pN').textContent = usr || 'Гость';
@@ -333,8 +442,20 @@ function buyTank(tk, cost) {
   if (pts() < cost || ud.unlocked[tk]) return;
   ud.unlocked[tk] = true;
   ud.sp += cost;
-  sv();
-  rShop();
+  sv(); rShop();
+}
+
+function buyOrEquipCamo(id, cost) {
+  if (ud.camos[id]) {
+    ud.activeCamo = id;
+    sv(); rShop();
+    return;
+  }
+  if (pts() < cost) return;
+  ud.camos[id] = true;
+  ud.activeCamo = id;
+  ud.sp += cost;
+  sv(); rShop();
 }
 
 function rShop() {
@@ -343,45 +464,12 @@ function rShop() {
 
   document.getElementById('sUnlockBox').innerHTML =
     '<div class="ri"><div><b>Танк БТ-5</b> (9 ХП, заряд в 1.2x быстрее Т-34)</div>' +
-    (ud.unlocked.bt5 ? '<b style="color:#3fb950">Куплено</b>' : '<button type="button" class="btn b-gold" ' + (p < 7 ? 'disabled' : '') + ' onclick="buyTank(\'bt5\',7)">Купить (7)</button>') + '</div>' +
-    '<div class="ri"><div><b>Танк КВ-2</b> (100% подрыв БК + фугас 3м)</div>' +
-    (ud.unlocked.kv2 ? '<b style="color:#3fb950">Куплено</b>' : '<button type="button" class="btn b-gold" ' + (p < 15 ? 'disabled' : '') + ' onclick="buyTank(\'kv2\',15)">Купить (15)</button>') + '</div>';
-
-  var u = ud.up[sT];
-  document.getElementById('sB').innerHTML =
-    '<div style="font-size:12px;color:#8b949e;margin-bottom:4px">Улучшения для: <b>' + TKS[sT].n + '</b></div>' +
-    '<div class="ri"><div><b>+1 Броня (' + u.a + '/5)</b></div>' +
-    '<button type="button" class="btn" ' + (p < 1 || u.a >= 5 ? 'disabled' : '') + ' onclick="buy(\'a\')">Купить (1)</button></div>' +
-    '<div class="ri"><div><b>Гусеница x2 (' + u.t + '/1)</b></div>' +
-    '<button type="button" class="btn" ' + (p < 1 || u.t >= 1 ? 'disabled' : '') + ' onclick="buy(\'t\')">Купить (1)</button></div>' +
-    '<div class="ri"><div><b>Перезарядка x1.5 (' + u.r + '/1)</b></div>' +
-    '<button type="button" class="btn" ' + (p < 1 || u.r >= 1 ? 'disabled' : '') + ' onclick="buy(\'r\')">Купить (1)</button></div>';
-}
-
-function buy(k) {
-  if (pts() < 1) return;
-  var u = ud.up[sT];
-  if (k === 'a' && u.a < 5) { u.a++; ud.sp++; }
-  if (k === 't' && u.t < 1) { u.t++; ud.sp++; }
-  if (k === 'r' && u.r < 1) { u.r++; ud.sp++; }
-  sv();
-  rShop();
-}
-
-function opAch() {
-  document.getElementById('aB').innerHTML = AC.map(function(a) {
-    var c = ud.st[a.s] || 0;
-    return '<div class="ri ' + (c >= a.g ? 'done' : '') + '"><div><b>' + a.t + '</b> - ' + a.d + '</div><b>' + Math.min(c, a.g) + '/' + a.g + '</b></div>';
-  }).join('');
-  shM('mAch');
-}
 var cv = document.getElementById('cvs');
 var cx = cv.getContext('2d');
 function rs() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
 window.addEventListener('resize', rs);
 rs();
 
-// 1 танк = 1 метр = 55 пикселей
 var METER = 55;
 var W = 2800, H = 2000;
 var run = 0, lT = 0, pl = null;
@@ -396,6 +484,7 @@ window.addEventListener('keydown', function(e) {
   ks[e.code] = 1;
   if (e.code === 'Space' && run) fPl();
   if (e.code === 'KeyR' && run) heal();
+  if (e.code === 'KeyQ' && run) switchWeapon();
 });
 window.addEventListener('keyup', function(e) { ks[e.code] = 0; });
 
@@ -440,6 +529,14 @@ function mFire(e) {
   fPl();
 }
 
+function switchWeapon() {
+  if (!run || !pl || !pl.hasSwitchMg) return;
+  if (pl.switchCd > 0) return;
+  pl.mgMode = !pl.mgMode;
+  pl.switchCd = 10.0;
+  aTx(pl.x, pl.y - 32, pl.mgMode ? 'РЕЖИМ: ПУЛЕМЁТ!' : 'РЕЖИМ: ПУШКА!', '#58a6ff');
+}
+
 function go() {
   var t = TKS[cf.tk];
   var u = ud.up[cf.tk];
@@ -448,13 +545,14 @@ function go() {
     x: W / 2, y: H / 2, w: 55, h: 38, a: 0, ta: 0,
     hp: mh, mh: mh, sp: t.sp, tr: t.tr,
     rm: u.r ? t.rl / 1.5 : t.rl, rc: 0, st: t.st, c: t.c,
-    th: 0, tt: 0, tf: u.t ? 1 : 2, mt: 0, mc: 0, kind: cf.tk
+    th: 0, tt: 0, tf: u.t ? 1 : 2, mt: 0, mc: 0,
+    kind: cf.tk, camo: ud.activeCamo,
+    hasSwitchMg: !!t.hasSwitchMg, mgMode: false, switchCd: 0, manualMgCd: 0
   };
   en = []; al = []; bl = []; ob = []; tx = []; caps = [];
   spT = 0; elT = 0; rf = 0; rdT = 0; hlCd = 0; sk = 0;
   domScore = 0; domTick = 0;
 
-  // 3 точки захвата для Режима превосходства (радиус 5 метров = 275 пикселей)
   if (cf.md === 'dom') {
     var rad5m = 5 * METER;
     caps.push({ name: 'A', x: 650,  y: 550,  r: rad5m, prog: 0, captured: false });
@@ -477,6 +575,9 @@ function go() {
   document.getElementById('rad').classList.remove('hid');
   document.getElementById('hTk').textContent = t.n;
   document.getElementById('mob').classList.toggle('hid', cf.dev !== 'mob');
+
+  document.getElementById('bSwitchWpn').classList.toggle('hid', !pl.hasSwitchMg);
+  document.getElementById('bMobWpn').classList.toggle('hid', !pl.hasSwitchMg);
 
   spW();
   run = 1;
@@ -527,9 +628,17 @@ function spW() {
 }
 
 function fPl() {
+  if (pl.mgMode) {
+    if (pl.manualMgCd <= 0) {
+      pl.manualMgCd = 0.04;
+      aBl(pl.x, pl.y, pl.ta, 'p', 'm', 2, false);
+    }
+    return;
+  }
   if (pl.rc > 0) return;
   pl.rc = pl.rm;
-  aBl(pl.x, pl.y, pl.ta, 'p', 's', 100 / pl.st, pl.kind === 'kv2');
+  var isHeavyBlast = (pl.kind === 'kv2' || pl.kind === 'is1');
+  aBl(pl.x, pl.y, pl.ta, 'p', 's', 100 / pl.st, isHeavyBlast);
 }
 
 function aBl(x, y, a, o, k, d, isKv2) {
@@ -590,11 +699,9 @@ function lp(n) {
   drw();
   requestAnimationFrame(lp);
 }
-
 function upd(dt) {
   elT += dt;
 
-  // Режим Додержись до конца
   if (cf.md === 'hold') {
     if (!rf && elT >= 120) {
       rf = 1;
@@ -612,7 +719,6 @@ function upd(dt) {
     }
   }
 
-  // Режим Превосходства (3 точки по 10 сек, +10 очков каждые 5 сек, цель 1000)
   if (cf.md === 'dom') {
     var capturedCount = 0;
     for (var i = 0; i < caps.length; i++) {
@@ -630,9 +736,7 @@ function upd(dt) {
           aTx(cp.x, cp.y - 30, 'ТОЧКА ' + cp.name + ' ЗАХВАЧЕНА!', '#ff7b72');
         }
       }
-      if (cp.captured && !enIn) {
-        capturedCount++;
-      }
+      if (cp.captured && !enIn) capturedCount++;
     }
     domTick += dt;
     if (domTick >= 5.0) {
@@ -656,6 +760,8 @@ function upd(dt) {
     document.getElementById('rad').textContent = 'Рация: ' + PH[Math.floor(Math.random() * PH.length)];
   }
   if (hlCd > 0) hlCd = Math.max(0, hlCd - dt);
+  if (pl.switchCd > 0) pl.switchCd = Math.max(0, pl.switchCd - dt);
+  if (pl.manualMgCd > 0) pl.manualMgCd = Math.max(0, pl.manualMgCd - dt);
 
   if (!rf) {
     spT += dt;
@@ -672,7 +778,8 @@ function upd(dt) {
     if (pl.mc <= 0) { pl.mc = 0.01; aBl(pl.x, pl.y, pl.ta, 'p', 'm', 1, false); }
   }
 
-  // Поворачиваться можно даже со сбитой гусеницей, ехать — только когда гусеница цела
+  if (pl.mgMode && ks.Space) fPl();
+
   if (cf.dev === 'pc') {
     if (ks.KeyA || ks.ArrowLeft) pl.a -= pl.tr * dt;
     if (ks.KeyD || ks.ArrowRight) pl.a += pl.tr * dt;
@@ -697,9 +804,11 @@ function upd(dt) {
     }
   }
 
-  if (cf.dev === 'pc') {
-    pl.ta = Math.atan2(ms.y + (pl.y - cv.height / 2) - pl.y, ms.x + (pl.x - cv.width / 2) - pl.x);
-     } else {
+  if (cf.dev === 'pc' && pl && cv) {
+    var mx = isFinite(ms.x) ? ms.x : cv.width / 2;
+    var my = isFinite(ms.y) ? ms.y : cv.height / 2;
+    pl.ta = Math.atan2(my - cv.height / 2, mx - cv.width / 2);
+  } else {
     pl.ta = pl.a;
   }
 
@@ -766,10 +875,10 @@ function upd(dt) {
         if (b.kv2) {
           e.hp = 0;
           ud.st.a++;
-          aTx(e.x, e.y - 35, 'КВ-2: 100% ВЗРЫВ БК!', '#ff7b72');
+          aTx(e.x, e.y - 35, '100% ВЗРЫВ БК!', '#ff7b72');
           kv2Splash(b.x, b.y, e);
         } else if (b.k === 'm') {
-          e.hp -= 1;
+          e.hp -= b.d;
         } else if (z === 'trk') {
           e.th++;
           if (e.th >= 2) { e.tt = 2; e.th = 0; aTx(e.x, e.y - 20, 'ГУСЕНИЦА!', '#f0b90b'); }
@@ -820,11 +929,20 @@ function upd(dt) {
 
   document.getElementById('hArm').textContent = Math.max(0, Math.ceil(pl.hp * 10) / 10) + '/' + pl.mh;
   document.getElementById('hBar').style.width = Math.max(0, (pl.hp / pl.mh) * 100) + '%';
-  document.getElementById('hRel').textContent = pl.rc > 0 ? pl.rc.toFixed(1) + 'с' : 'Готов';
+  document.getElementById('hRel').textContent = pl.mgMode ? 'ПУЛЕМЁТ' : (pl.rc > 0 ? pl.rc.toFixed(1) + 'с' : 'Готов');
   document.getElementById('hTrk').textContent = pl.tt > 0 ? 'СБИТА (поворот)' : 'Целы';
-  document.getElementById('hMg').textContent = pl.mt > 0 ? 'ПУЛЕМЁТ!' : '';
+  document.getElementById('hMg').textContent = pl.mt > 0 ? 'ПУЛЕМЁТ БАШНИ!' : '';
   document.getElementById('hKil').textContent = sk;
   document.getElementById('hPts').textContent = pts();
+
+  if (pl.hasSwitchMg) {
+    document.getElementById('hWeaponMode').textContent = 'Оружие: ' + (pl.mgMode ? 'Пулемёт' : 'Пушка');
+    var swBtn = document.getElementById('bSwitchWpn');
+    swBtn.disabled = pl.switchCd > 0;
+    swBtn.textContent = pl.switchCd > 0 ? 'Смена (' + Math.ceil(pl.switchCd) + 'с)' : (pl.mgMode ? 'На пушку [Q]' : 'На пулемёт [Q]');
+  } else {
+    document.getElementById('hWeaponMode').textContent = '';
+  }
 
   var domEl = document.getElementById('hDomInfo');
   if (cf.md === 'dom') {
@@ -876,72 +994,6 @@ function drw() {
       cx.fillStyle = '#f0b90b';
       cx.font = 'bold 14px Arial';
       cx.textAlign = 'center';
-      cx.fillText('Захват: ' + Math.floor(cp.prog * 10) + '%', cp.x, cp.y - 52);
-    }
-    cx.fillStyle = '#fff';
-    cx.font = 'bold 16px Arial';
-    cx.textAlign = 'center';
-    cx.fillText('Точка ' + cp.name, cp.x, cp.y + 18);
-  }
-
-  for (var i = 0; i < ob.length; i++) {
-    var o = ob[i];
-    cx.fillStyle = '#4a5248';
-    cx.fillRect(o.x, o.y, o.w, o.h);
-  }
-  for (var i = 0; i < al.length; i++) dTk(al[i], '#2f6f9f', 'Союзник', 0);
-  for (var i = 0; i < en.length; i++) dTk(en[i], cf.fc === 'nato' ? '#8c6d46' : '#585c61', en[i].nm, 1);
-  dTk(pl, pl.c, TKS[cf.tk].n, 0);
-
-  for (var i = 0; i < bl.length; i++) {
-    var b = bl[i];
-    cx.beginPath();
-    cx.fillStyle = b.kv2 ? '#ff7b72' : (b.k === 'm' ? '#f0b90b' : '#fff');
-    cx.arc(b.x, b.y, b.kv2 ? 8 : (b.k === 'm' ? 2.5 : 5), 0, Math.PI * 2);
-    cx.fill();
-  }
-
-  cx.font = 'bold 14px Arial';
-  cx.textAlign = 'center';
-  for (var i = 0; i < tx.length; i++) {
-    cx.fillStyle = tx[i].c;
-    cx.fillText(tx[i].t, tx[i].x, tx[i].y);
-  }
-  cx.restore();
-}
-
-function dTk(t, c, l, b) {
-  cx.save();
-  cx.translate(t.x, t.y);
-  if (b) {
-    cx.fillStyle = '#111';
-    cx.fillRect(-25, -34, 50, 6);
-    cx.fillStyle = t.ft > 0 ? '#ffa657' : '#da3633';
-    cx.fillRect(-25, -34, 50 * Math.max(0, t.hp / t.mh), 6);
-  }
-  cx.fillStyle = '#fff';
-  cx.font = '11px Arial';
-  cx.textAlign = 'center';
-  cx.fillText(l, 0, -38);
-  cx.rotate(t.a);
-  var th = (t.h * 0.36) / 1.5;
-  cx.fillStyle = t.tt > 0 ? '#da3633' : '#1b1f23';
-  cx.fillRect(-t.w / 2, -t.h / 2, t.w, th);
-  cx.fillRect(-t.w / 2, t.h / 2 - th, t.w, th);
-  cx.fillStyle = c;
-  cx.fillRect(-t.w / 2 + 2, -t.h / 2 + th, t.w - 4, t.h - th * 2);
-  cx.rotate(t.ta - t.a);
-  cx.fillStyle = '#1f2428';
-  cx.fillRect(0, -3.5, 34, 7);
-  cx.beginPath();
-  cx.fillStyle = c;
-  cx.arc(0, 0, 13, 0, Math.PI * 2);
-  cx.fill();
-  cx.restore();
-}
-
-updM();
 </script>
 </body>
 </html>
-
