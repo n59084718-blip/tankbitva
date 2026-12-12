@@ -674,12 +674,12 @@ function upd(dt) {
 
   // Поворачиваться можно даже со сбитой гусеницей, ехать — только когда гусеница цела
   if (cf.dev === 'pc') {
-    if (ks.KeyA || keys.ArrowLeft) pl.a -= pl.tr * dt;
-    if (ks.KeyD || keys.ArrowRight) pl.a += pl.tr * dt;
+    if (ks.KeyA || ks.ArrowLeft) pl.a -= pl.tr * dt;
+    if (ks.KeyD || ks.ArrowRight) pl.a += pl.tr * dt;
     if (pl.tt <= 0) {
       var m = 0;
-      if (ks.KeyW || keys.ArrowUp) m++;
-      if (ks.KeyS || keys.ArrowDown) m--;
+      if (ks.KeyW || ks.ArrowUp) m++;
+      if (ks.KeyS || ks.ArrowDown) m--;
       if (m !== 0) {
         var nx = pl.x + Math.cos(pl.a) * pl.sp * m * dt;
         var ny = pl.y + Math.sin(pl.a) * pl.sp * m * dt;
