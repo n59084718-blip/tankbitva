@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Танковый Прорыв</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; font-family: Arial, sans-serif; }
+  body { background: #121518; color: #fff; overflow: hidden; width: 100vw; height: 100vh; }
+  canvas { display: block; cursor: crosshair; }
+  .ov { position: fixed; inset: 0; background: rgba(13, 17, 23, 0.96); display: flex; justify-content: center; align-items: center; z-index: 20; padding: 10px; overflow-y: auto; }
+  .hid { display: none !important; }
+  .box { background: #1c2229; border: 2px solid #384452; border-radius: 10px; padding: 14px; max-width: 780px; width: 100%; max-height: 94vh; overflow-y: auto; }
+  h1 { text-align: center; color: #f0b90b; font-size: 20px; margin-bottom: 8px; }
+  h2 { font-size: 13px; color: #8b949e; margin: 8px 0 4px; border-bottom: 1px solid #30363d; }
+  .bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; background: #14191f; padding: 8px; border-radius: 6px; margin-bottom: 8px; font-size: 13px; }
+  .btn { background: #2ea043; color: #fff; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
+  .btn:disabled { background: #3a4149; color: #777; cursor: not-allowed; }
+  .b-sec { background: #2f3842; border: 1px solid #485461; }
+  .b-gold { background: #d29922; color: #111; }
+  .b-red { background: #da3633; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+  .card { background: #151a20; border: 2px solid #30363d; border-radius: 6px; padding: 7px; cursor: pointer; font-size: 12px; }
+  .card.act { border-color: #f0b90b; background: #242116; }
+  #hud { position: fixed; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10; font-size: 12px; }
+  .hbox { background: rgba(18, 22, 27, 0.9); border: 1px solid #3b444e; border-radius: 6px; padding: 8px; pointer-events: auto; line-height: 1.4; }
+  .hpw { width: 140px; height: 10px; background: #2b3138; border-radius: 5px; overflow: hidden; margin: 3px 0; }
+  .hpf { height: 100%; background: #2ea043; width: 100%; }
+  #rad { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); background: #0f1912; border: 1px solid #3fb950; color: #7ee787; padding: 5px 12px; border-radius: 12px; font-size: 12px; z-index: 11; }
+  #mob { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
+  #jz { position: fixed; bottom: 20px; left: 20px; width: 110px; height: 110px; background: rgba(255, 255, 255, 0.1); border: 2px solid #fff; border-radius: 50%; pointer-events: auto; touch-action: none; }
+  #jk { position: absolute; width: 44px; height: 44px; background: #f0b90b; border-radius: 50%; top: 31px; left: 31px; }
+  .ma { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
+  .tb { width: 66px; height: 66px; border-radius: 50%; border: 2px solid #fff; font-weight: bold; color: #fff; font-size: 11px; }
+  .mbg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; z-index: 30; padding: 12px; }
+  .mbox { background: #1c2229; border: 2px solid #485461; border-radius: 10px; padding: 16px; max-width: 440px; width: 100%; max-height: 85vh; overflow-y: auto; font-size: 13px; }
+  input { width: 100%; padding: 8px; margin: 4px 0 8px; border-radius: 6px; border: 1px solid #485461; background: #0d1117; color: #fff; user-select: text; }
+  .ri { background: #14191f; border: 1px solid #30363d; border-radius: 6px; padding: 8px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .ri.done { border-color: #2ea043; background: #132419; }
+</style>
+</head>
+<body>
+<canvas id="cvs"></canvas>
+
+<div id="menu" class="ov">
+  <div class="box">
+    <h1>Танковый Прорыв</h1>
+    <div class="bar">
+      <div>Игрок: <b id="lAcc" style="color:#f0b90b">Гость</b> | Очки: <b id="lPts" style="color:#58a6ff">0</b></div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap">
+        <button type="button" class="btn b-sec" onclick="shM('mAuth')">Аккаунт</button>
+        <button type="button" class="btn b-sec" onclick="opProf()">Профиль</button>
+        <button type="button" class="btn b-gold" onclick="opShop()">Магазин</button>
+        <button type="button" class="btn b-sec" onclick="opAch()">Достижения</button>
+      </div>
+    </div>
+
+    <h2>1. Управление</h2>
+    <div class="grid">
+      <div class="card act" onclick="pk('dev','pc',this)"><b>ПК (WASD + Мышь)</b><br>Выстрел ЛКМ/Пробел, ремонт R</div>
+      <div class="card" onclick="pk('dev','mob',this)"><b>Телефон</b><br>Джойстик и кнопки на экране</div>
+    </div>
+
+    <h2>2. Танк</h2>
+    <div class="grid">
+      <div class="card act" onclick="pk('tk','t34',this)"><b>Т-34</b><br>Быстрый, 7 ХП, 3 выстр., 2с</div>
+      <div class="card" onclick="pk('tk','t3485',this)"><b>Т-34-85</b><br>Средний, 10 ХП, 2 выстр., 3с</div>
+      <div class="card" onclick="pk('tk','t90',this)"><b>Т-90</b><br>Тяжёлый, 15 ХП, 1 выстр., 4с</div>
+    </div>
+
+    <h2>3. Режим и враги</h2>
+    <div class="grid">
+      <div class="card act" onclick="pk('md','hold',this)"><b>Додержись до конца!</b><br>2 мин до подмоги из 10 танков</div>
+      <div class="card" onclick="pk('md','end',this)"><b>Бесконечный</b><br>Бесконечный бой</div>
+      <div class="card act" onclick="pk('fc','nato',this)"><b>Враги: НАТО</b><br>Abrams, Leopard (10 выстр.)</div>
+      <div class="card" onclick="pk('fc','ww2',this)"><b>Враги: Вермахт</b><br>Tiger, Panther (10 выстр.)</div>
+    </div>
+
+    <h2>4. Сложность и карта</h2>
+    <div class="grid">
+      <div class="card act" onclick="pk('df','1',this)"><b>1 ур.</b> (3 в 10с)</div>
+      <div class="card" onclick="pk('df','2',this)"><b>2 ур.</b> (5 в 10с)</div>
+      <div class="card" onclick="pk('df','3',this)"><b>3 ур.</b> (7 в 10с)</div>
+      <div class="card" onclick="pk('df','4',this)"><b>4 ур.</b> (1 в 1с)</div>
+      <div class="card act" onclick="pk('mp','field',this)"><b>Поле</b></div>
+      <div class="card" onclick="pk('mp','city',this)"><b>Город</b></div>
+      <div class="card" onclick="pk('mp','desert',this)"><b>Пустыня</b></div>
+    </div>
+
+    <button type="button" class="btn" style="width:100%;padding:12px;font-size:16px;margin-top:10px" onclick="go()">В БОЙ!</button>
+  </div>
+</div>
+
+<div id="rad" class="hid">Рация: Связь есть!</div>
+
+<div id="hud" class="hid">
+  <div class="hbox">
+    <div><b id="hTk">Т-34</b> | Броня: <b id="hArm" style="color:#58a6ff">7/7</b></div>
+    <div class="hpw"><div id="hBar" class="hpf"></div></div>
+    <div>Заряд: <b id="hRel">Готов</b> | Гусеницы: <b id="hTrk" style="color:#3fb950">Целы</b></div>
+    <div id="hMg" style="color:#f0b90b;font-weight:bold"></div>
+  </div>
+  <div class="hbox" style="text-align:right">
+    <div id="hTim" style="color:#f0b90b;font-weight:bold">02:00</div>
+    <div>Убито: <b id="hKil">0</b> | Очки: <b id="hPts" style="color:#58a6ff">0</b></div>
+    <div style="margin-top:4px">
+      <button type="button" id="bHeal" class="btn" style="padding:4px 8px" onclick="heal()">Ремонт [R]</button>
+      <button type="button" class="btn b-red" style="padding:4px 8px" onclick="exMenu()">Меню</button>
+    </div>
+  </div>
+</div>
+
+<div id="mob" class="hid">
+  <div id="jz"><div id="jk"></div></div>
+  <div class="ma">
+    <button type="button" class="tb" style="background:#2ea043" onclick="heal()">РЕМОНТ</button>
+    <button type="button" class="tb" style="background:#da3633" ontouchstart="mFire(event)" onclick="mFire(event)">ОГОНЬ</button>
+  </div>
+</div>
+
+<div id="mAuth" class="mbg hid">
+  <div class="mbox">
+    <h2>Аккаунт</h2>
+    <input id="iN" placeholder="Ник">
+    <input id="iP" type="password" placeholder="Пароль">
+    <div id="aMsg" style="margin-bottom:8px"></div>
+    <button type="button" class="btn" onclick="reg()">Создать аккаунт</button>
+    <button type="button" class="btn b-gold" onclick="log()">Зарегистрироваться / Войти</button>
+    <button type="button" class="btn b-sec" onclick="clM('mAuth')">Закрыть</button>
+  </div>
+</div>
+
+<div id="mProf" class="mbg hid">
+  <div class="mbox">
+    <h2>Профиль: <span id="pN">Гость</span></h2>
+    <div id="pB" style="line-height:1.8"></div>
+    <button type="button" class="btn b-sec" style="margin-top:10px;width:100%" onclick="clM('mProf')">Закрыть</button>
+  </div>
+</div>
+
+<div id="mShop" class="mbg hid">
+  <div class="mbox">
+    <h2>Магазин (Очков: <span id="sP">0</span>)</h2>
+    <div style="display:flex;gap:5px;margin:8px 0">
+      <button type="button" class="btn b-sec" onclick="sTk('t34')">Т-34</button>
+      <button type="button" class="btn b-sec" onclick="sTk('t3485')">Т-34-85</button>
+      <button type="button" class="btn b-sec" onclick="sTk('t90')">Т-90</button>
+    </div>
+    <div id="sB"></div>
+    <button type="button" class="btn b-sec" style="margin-top:10px;width:100%" onclick="clM('mShop')">Закрыть</button>
+  </div>
+</div>
+
+<div id="mAch" class="mbg hid">
+  <div class="mbox">
+    <h2>Достижения</h2>
+    <div id="aB"></div>
+    <button type="button" class="btn b-sec" style="margin-top:10px;width:100%" onclick="clM('mAch')">Закрыть</button>
+  </div>
+</div>
+
+<div id="mEnd" class="mbg hid">
+  <div class="mbox" style="text-align:center">
+    <h1 id="eT">ПОБЕДА!</h1>
+    <p id="eD" style="margin:10px 0"></p>
+    <button type="button" class="btn" onclick="clM('mEnd');exMenu()">В ангар</button>
+  </div>
+</div>
+<script>
+var TKS = {
+  t34:   { n: 'Т-34',    hp: 7,  sp: 225, tr: 3.4, rl: 2, st: 3, c: '#4c7c34' },
+  t3485: { n: 'Т-34-85', hp: 10, sp: 170, tr: 2.6, rl: 3, st: 2, c: '#3e6b2c' },
+  t90:   { n: 'Т-90',    hp: 15, sp: 115, tr: 1.7, rl: 4, st: 1, c: '#2f5224' }
+};
+
+var PH = [
+  'Скоро будем!',
+  'Приём, в рации помехи...',
+  'Я чайник в танке забыл!',
+  'Двигатель урчит, едем!',
+  'Справа куст шевельнулся... А, ветер.',
+  'Броня крепка!'
+];
+
+var AC = [
+  { t: 'Новобранец', d: '10 врагов', s: 'k', g: 10 },
+  { t: 'Танковый ас', d: '100 врагов', s: 'k', g: 100 },
+  { t: 'Гроза бронетехники', d: '1000 врагов', s: 'k', g: 1000 },
+  { t: 'Снайпер', d: '100 боеукладок', s: 'a', g: 100 },
+  { t: 'Пиромант', d: '150 поджогов', s: 'f', g: 150 },
+  { t: 'Неудержимый', d: '50 сбитий гусеницы', s: 't', g: 50 },
+  { t: 'Механик', d: '30 ремонтов', s: 'r', g: 30 }
+];
+
+function defD() {
+  return {
+    st: { k: 0, t: 0, d: 0, r: 0, a: 0, f: 0 },
+    sp: 0,
+    up: { t34: { a: 0, t: 0, r: 0 }, t3485: { a: 0, t: 0, r: 0 }, t90: { a: 0, t: 0, r: 0 } }
+  };
+}
+
+var usr = null;
+var ud = defD();
+
+function sv() {
+  if (usr) {
+    try {
+      var a = JSON.parse(localStorage.getItem('tk_ac') || '{}');
+      if (a[usr]) {
+        a[usr].d = ud;
+        localStorage.setItem('tk_ac', JSON.stringify(a));
+      }
+    } catch (e) {}
+  }
+  updM();
+}
+
+function pts() {
+  return Math.max(0, Math.floor(ud.st.k / 5) - ud.sp);
+}
+
+function updM() {
+  document.getElementById('lAcc').textContent = usr || 'Гость';
+  document.getElementById('lPts').textContent = pts();
+}
+
+function reg() {
+  var n = document.getElementById('iN').value.trim();
+  var p = document.getElementById('iP').value.trim();
+  var m = document.getElementById('aMsg');
+  if (!n || !p) {
+    m.style.color = '#f85149';
+    m.textContent = 'Введи ник и пароль';
+    return;
+  }
+  var a = JSON.parse(localStorage.getItem('tk_ac') || '{}');
+  if (a[n]) {
+    m.style.color = '#f85149';
+    m.textContent = 'Ник занят';
+    return;
+  }
+  a[n] = { p: p, d: defD() };
+  localStorage.setItem('tk_ac', JSON.stringify(a));
+  usr = n;
+  ud = a[n].d;
+  m.style.color = '#3fb950';
+  m.textContent = 'Создано!';
+  updM();
+  setTimeout(function() { clM('mAuth'); }, 500);
+}
+
+function log() {
+  var n = document.getElementById('iN').value.trim();
+  var p = document.getElementById('iP').value.trim();
+  var m = document.getElementById('aMsg');
+  var a = JSON.parse(localStorage.getItem('tk_ac') || '{}');
+  if (!a[n] || a[n].p !== p) {
+    m.style.color = '#f85149';
+    m.textContent = 'Ошибка входа';
+    return;
+  }
+  usr = n;
+  ud = Object.assign(defD(), a[n].d);
+  m.style.color = '#3fb950';
+  m.textContent = 'Вход выполнен!';
+  updM();
+  setTimeout(function() { clM('mAuth'); }, 500);
+}
+
+var cf = { dev: 'pc', tk: 't34', md: 'hold', fc: 'nato', df: '1', mp: 'field' };
+
+function pk(k, v, el) {
+  cf[k] = v;
+  var c = el.parentElement.children;
+  for (var i = 0; i < c.length; i++) {
+    c[i].classList.remove('act');
+  }
+  el.classList.add('act');
+}
+
+function shM(id) { document.getElementById(id).classList.remove('hid'); }
+function clM(id) { document.getElementById(id).classList.add('hid'); }
+
+function opProf() {
+  document.getElementById('pN').textContent = usr || 'Гость';
+  var s = ud.st;
+  document.getElementById('pB').innerHTML =
+    'Уничтожено врагов: <b>' + s.k + '</b><br>' +
+    'Сбито гусениц: <b>' + s.t + '</b><br>' +
+    'Тебя уничтожили: <b>' + s.d + '</b><br>' +
+    'Ремонтов: <b>' + s.r + '</b><br>' +
+    'Боеукладок: <b>' + s.a + '</b><br>' +
+    'Поджогов: <b>' + s.f + '</b>';
+  shM('mProf');
+}
+
+var sT = 't34';
+function opShop() { sTk(cf.tk); shM('mShop'); }
+function sTk(t) { sT = t; rShop(); }
+
+function rShop() {
+  var p = pts();
+  document.getElementById('sP').textContent = p;
+  var u = ud.up[sT];
+  document.getElementById('sB').innerHTML =
+    '<div class="ri"><div><b>+1 Броня (' + u.a + '/5)</b> (' + TKS[sT].n + ')</div>' +
+    '<button type="button" class="btn" ' + (p < 1 || u.a >= 5 ? 'disabled' : '') + ' onclick="buy(\'a\')">Купить</button></div>' +
+    '<div class="ri"><div><b>Гусеница x2 (' + u.t + '/1)</b></div>' +
+    '<button type="button" class="btn" ' + (p < 1 || u.t >= 1 ? 'disabled' : '') + ' onclick="buy(\'t\')">Купить</button></div>' +
+    '<div class="ri"><div><b>Перезарядка x1.5 (' + u.r + '/1)</b></div>' +
+    '<button type="button" class="btn" ' + (p < 1 || u.r >= 1 ? 'disabled' : '') + ' onclick="buy(\'r\')">Купить</button></div>';
+}
+
+function buy(k) {
+  if (pts() < 1) return;
+  var u = ud.up[sT];
+  if (k === 'a' && u.a < 5) { u.a++; ud.sp++; }
+  if (k === 't' && u.t < 1) { u.t++; ud.sp++; }
+  if (k === 'r' && u.r < 1) { u.r++; ud.sp++; }
+  sv();
+  rShop();
+}
+
+function opAch() {
+  document.getElementById('aB').innerHTML = AC.map(function(a) {
+    var c = ud.st[a.s] || 0;
+    return '<div class="ri ' + (c >= a.g ? 'done' : '') + '"><div><b>' + a.t + '</b> - ' + a.d + '</div><b>' + Math.min(c, a.g) + '/' + a.g + '</b></div>';
+  }).join('');
+  shM('mAch');
+}
+var cv = document.getElementById('cvs');
+var cx = cv.getContext('2d');
+function rs() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
+window.addEventListener('resize', rs);
+rs();
+
+var W = 2800, H = 2000;
+var run = 0, lT = 0, pl = null;
+var en = [], al = [], bl = [], ob = [], tx = [];
+var spT = 0, elT = 0, rf = 0, rdT = 0, hlCd = 0, sk = 0;
+var ks = {};
+var ms = { x: cv.width / 2, y: cv.height / 2 };
+var jy = { a: 0, dx: 0, dy: 0 };
+
+window.addEventListener('keydown', function(e) {
+  ks[e.code] = 1;
+  if (e.code === 'Space' && run) fPl();
+  if (e.code === 'KeyR' && run) heal();
+});
+window.addEventListener('keyup', function(e) { ks[e.code] = 0; });
+
+cv.addEventListener('mousemove', function(e) { ms.x = e.clientX; ms.y = e.clientY; });
+cv.addEventListener('mousedown', function(e) { if (e.button === 0 && run && cf.dev === 'pc') fPl(); });
+
+var jz = document.getElementById('jz');
+var jk = document.getElementById('jk');
+jz.addEventListener('touchstart', mvJ, { passive: false });
+jz.addEventListener('touchmove', mvJ, { passive: false });
+jz.addEventListener('touchend', function() {
+  jy.a = 0; jy.dx = 0; jy.dy = 0;
+  jk.style.transform = 'translate(0px, 0px)';
+});
+
+function mvJ(e) {
+  e.preventDefault();
+  var t = e.touches[0];
+  var r = jz.getBoundingClientRect();
+  var dx = t.clientX - (r.left + 55);
+  var dy = t.clientY - (r.top + 55);
+  var d = Math.hypot(dx, dy);
+  if (d > 38) {
+    dx = (dx / d) * 38;
+    dy = (dy / d) * 38;
+  }
+  jy.a = 1; jy.dx = dx / 38; jy.dy = dy / 38;
+  jk.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+}
+
+function mFire(e) {
+  if (e) e.preventDefault();
+  if (!run) return;
+  if (en.length > 0) {
+    var nr = en[0], md = 999999;
+    for (var i = 0; i < en.length; i++) {
+      var d = Math.hypot(en[i].x - pl.x, en[i].y - pl.y);
+      if (d < md) { md = d; nr = en[i]; }
+    }
+    pl.ta = Math.atan2(nr.y - pl.y, nr.x - pl.x);
+  }
+  fPl();
+}
+
+function go() {
+  var t = TKS[cf.tk];
+  var u = ud.up[cf.tk];
+  var mh = t.hp + u.a;
+  pl = {
+    x: W / 2, y: H / 2, w: 54, h: 38, a: 0, ta: 0,
+    hp: mh, mh: mh, sp: t.sp, tr: t.tr,
+    rm: u.r ? t.rl / 1.5 : t.rl, rc: 0, st: t.st, c: t.c,
+    th: 0, tt: 0, tf: u.t ? 1 : 2, mt: 0, mc: 0
+  };
+  en = []; al = []; bl = []; ob = []; tx = [];
+  spT = 0; elT = 0; rf = 0; rdT = 0; hlCd = 0; sk = 0;
+
+  for (var i = 0; i < 36; i++) {
+    var ow = 90 + Math.random() * 90;
+    var oh = 60 + Math.random() * 80;
+    var ox = 180 + Math.random() * (W - 360 - ow);
+    var oy = 180 + Math.random() * (H - 360 - oh);
+    if (Math.hypot(ox - W / 2, oy - H / 2) > 260) {
+      ob.push({ x: ox, y: oy, w: ow, h: oh });
+    }
+  }
+
+  document.getElementById('menu').classList.add('hid');
+  document.getElementById('hud').classList.remove('hid');
+  document.getElementById('rad').classList.remove('hid');
+  document.getElementById('hTk').textContent = t.n;
+  document.getElementById('mob').classList.toggle('hid', cf.dev !== 'mob');
+
+  spW();
+  run = 1;
+  lT = performance.now();
+  requestAnimationFrame(lp);
+}
+
+function exMenu() {
+  run = 0;
+  sv();
+  document.getElementById('hud').classList.add('hid');
+  document.getElementById('rad').classList.add('hid');
+  document.getElementById('mob').classList.add('hid');
+  document.getElementById('menu').classList.remove('hid');
+}
+
+function heal() {
+  if (!run || hlCd > 0 || pl.hp >= pl.mh) return;
+  pl.hp = pl.mh;
+  hlCd = 30;
+  ud.st.r++;
+  sv();
+  aTx(pl.x, pl.y - 30, 'РЕМОНТ!', '#3fb950');
+}
+function spW() {
+  if (rf) return;
+  var c = cf.df === '2' ? 5 : (cf.df === '3' ? 7 : (cf.df === '4' ? 1 : 3));
+  for (var i = 0; i < c; i++) {
+    var x = 0, y = 0;
+    var s = Math.floor(Math.random() * 4);
+    if (s === 0) { x = Math.random() * W; y = 70; }
+    else if (s === 1) { x = Math.random() * W; y = H - 70; }
+    else if (s === 2) { x = 70; y = Math.random() * H; }
+    else { x = W - 70; y = Math.random() * H; }
+
+    var isFast = (i % 2 === 1);
+    var tankName = cf.fc === 'nato' ? (isFast ? 'Leopard 2' : 'Abrams') : (isFast ? 'Panther' : 'Tiger');
+    var tankSpeed = isFast ? 220 : 110;
+
+    en.push({
+      x: x, y: y, w: 56, h: 40,
+      nm: tankName,
+      a: 0, ta: 0, hp: 100, mh: 100, sp: tankSpeed, rl: 2.5,
+      th: 0, tt: 0, mt: 0, mc: 0, ft: 0, fk: 0
+    });
+  }
+}
+
+function fPl() {
+  if (pl.rc > 0) return;
+  pl.rc = pl.rm;
+  aBl(pl.x, pl.y, pl.ta, 'p', 's', 100 / pl.st);
+}
+
+function aBl(x, y, a, o, k, d) {
+  var s = k === 'm' ? 680 : 540;
+  bl.push({
+    x: x + Math.cos(a) * 34,
+    y: y + Math.sin(a) * 34,
+    vx: Math.cos(a) * s,
+    vy: Math.sin(a) * s,
+    o: o, k: k, d: d, l: 2.5
+  });
+}
+
+function aTx(x, y, t, c) {
+  tx.push({ x: x, y: y, t: t, c: c, l: 1.1 });
+}
+
+function hOb(x, y, r) {
+  if (x - r < 20 || x + r > W - 20 || y - r < 20 || y + r > H - 20) return 1;
+  for (var i = 0; i < ob.length; i++) {
+    var o = ob[i];
+    if (x + r > o.x && x - r < o.x + o.w && y + r > o.y && y - r < o.y + o.h) return 1;
+  }
+  return 0;
+}
+
+function zn(tk, bx, by) {
+  var dx = bx - tk.x;
+  var dy = by - tk.y;
+  var c = Math.cos(-tk.a);
+  var s = Math.sin(-tk.a);
+  var lx = dx * c - dy * s;
+  var ly = dx * s + dy * c;
+  if (Math.abs(lx) > tk.w / 2 + 6 || Math.abs(ly) > tk.h / 2 + 6) return null;
+  if (Math.hypot(lx, ly) <= 13) return 'tur';
+  if (Math.abs(ly) >= tk.h / 2 - (tk.h / 2 * 0.36) / 1.5) return 'trk';
+  return 'hul';
+}
+
+function lp(n) {
+  if (!run) return;
+  var dt = Math.min(0.05, (n - lT) / 1000);
+  lT = n;
+  upd(dt);
+  drw();
+  requestAnimationFrame(lp);
+}
+
+function upd(dt) {
+  elT += dt;
+  if (cf.md === 'hold') {
+    if (!rf && elT >= 120) {
+      rf = 1;
+      document.getElementById('rad').textContent = 'ПОДКРЕПЛЕНИЕ ПРИБЫЛО!';
+      for (var i = 0; i < 10; i++) {
+        var a = (Math.PI * 2 * i) / 10;
+        al.push({ x: pl.x + Math.cos(a) * 140, y: pl.y + Math.sin(a) * 140, w: 52, h: 36, a: a, ta: a, rl: 1 });
+      }
+    }
+    if (rf && en.length === 0) {
+      run = 0;
+      sv();
+      document.getElementById('eT').textContent = 'ПОБЕДА!';
+      document.getElementById('eD').textContent = 'Убито: ' + sk;
+      shM('mEnd');
+      return;
+    }
+  }
+
+  rdT += dt;
+  if (rdT >= 15) {
+    rdT = 0;
+    document.getElementById('rad').textContent = 'Рация: ' + PH[Math.floor(Math.random() * PH.length)];
+  }
+  if (hlCd > 0) hlCd = Math.max(0, hlCd - dt);
+
+  if (!rf) {
+    spT += dt;
+    if (spT >= (cf.df === '4' ? 1 : 10)) {
+      spT = 0;
+      spW();
+    }
+  }
+
+  if (pl.rc > 0) pl.rc = Math.max(0, pl.rc - dt);
+  if (pl.tt > 0) pl.tt = Math.max(0, pl.tt - dt);
+  if (pl.mt > 0) {
+    pl.mt -= dt;
+    pl.mc -= dt;
+    if (pl.mc <= 0) {
+      pl.mc = 0.01;
+      aBl(pl.x, pl.y, pl.ta, 'p', 'm', 1);
+    }
+  }
+
+  if (pl.tt <= 0) {
+    if (cf.dev === 'pc') {
+      var m = 0;
+      if (ks.KeyW || ks.ArrowUp) m++;
+      if (ks.KeyS || ks.ArrowDown) m--;
+      if (ks.KeyA || ks.ArrowLeft) pl.a -= pl.tr * dt;
+      if (ks.KeyD || ks.ArrowRight) pl.a += pl.tr * dt;
+      if (m !== 0) {
+        var nx = pl.x + Math.cos(pl.a) * pl.sp * m * dt;
+        var ny = pl.y + Math.sin(pl.a) * pl.sp * m * dt;
+        if (!hOb(nx, pl.y, 22)) pl.x = nx;
+        if (!hOb(pl.x, ny, 22)) pl.y = ny;
+      }
+    } else if (jy.a && (Math.abs(jy.dx) > 0.1 || Math.abs(jy.dy) > 0.1)) {
+      pl.a = Math.atan2(jy.dy, jy.dx);
+      var nx2 = pl.x + Math.cos(pl.a) * pl.sp * dt;
+      var ny2 = pl.y + Math.sin(pl.a) * pl.sp * dt;
+      if (!hOb(nx2, pl.y, 22)) pl.x = nx2;
+      if (!hOb(pl.x, ny2, 22)) pl.y = ny2;
+    }
+  }
+
+  if (cf.dev === 'pc') {
+    pl.ta = Math.atan2(ms.y + (pl.y - cv.height / 2) - pl.y, ms.x + (pl.x - cv.width / 2) - pl.x);
+  } else {
+    pl.ta = pl.a;
+  }
+
+  for (var i = 0; i < al.length; i++) {
+    var a = al[i];
+    if (en.length > 0) {
+      var e = en[0];
+      var g = Math.atan2(e.y - a.y, e.x - a.x);
+      a.a = g;
+      a.ta = g;
+      if (Math.hypot(e.x - a.x, e.y - a.y) > 220) {
+        var nx3 = a.x + Math.cos(g) * 160 * dt;
+        var ny3 = a.y + Math.sin(g) * 160 * dt;
+        if (!hOb(nx3, a.y, 20)) a.x = nx3;
+        if (!hOb(a.x, ny3, 20)) a.y = ny3;
+      }
+      a.rl -= dt;
+      if (a.rl <= 0) {
+        a.rl = 1.6;
+        aBl(a.x, a.y, a.ta, 'p', 's', 50);
+      }
+    }
+  }
+
+  for (var i = en.length - 1; i >= 0; i--) {
+    var e = en[i];
+    if (e.ft > 0) {
+      e.ft -= dt;
+      e.fk += dt;
+      if (e.fk >= 2) {
+        e.fk = 0;
+        e.hp -= e.mh * 0.25;
+        aTx(e.x, e.y - 25, 'ПОЖАР!', '#ff7b72');
+        if (e.hp <= 0) { klE(i); continue; }
+      }
+    }
+    if (e.tt > 0) e.tt = Math.max(0, e.tt - dt);
+    if (e.mt > 0) {
+      e.mt -= dt;
+      e.mc -= dt;
+      if (e.mc <= 0) {
+        e.mc = 0.03;
+        aBl(e.x, e.y, e.ta, 'e', 'm', 0.1);
+      }
+    }
+    var d = Math.hypot(pl.x - e.x, pl.y - e.y);
+    var g = Math.atan2(pl.y - e.y, pl.x - e.x);
+    e.ta = g;
+    if (e.tt <= 0) {
+      e.a = g;
+      if (d > 250) {
+        var nx4 = e.x + Math.cos(g) * e.sp * dt;
+        var ny4 = e.y + Math.sin(g) * e.sp * dt;
+        if (!hOb(nx4, e.y, 22)) e.x = nx4;
+        if (!hOb(e.x, ny4, 22)) e.y = ny4;
+      }
+    }
+    e.rl -= dt;
+    if (e.rl <= 0 && d < 720) {
+      e.rl = 2.8;
+      aBl(e.x, e.y, e.ta, 'e', 's', 1);
+    }
+  }
+
+  for (var i = bl.length - 1; i >= 0; i--) {
+    var b = bl[i];
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.l -= dt;
+    if (b.l <= 0 || hOb(b.x, b.y, 3)) {
+      bl.splice(i, 1);
+      continue;
+    }
+    if (b.o === 'p') {
+      for (var j = en.length - 1; j >= 0; j--) {
+        var e = en[j];
+        var z = zn(e, b.x, b.y);
+        if (!z) continue;
+        bl.splice(i, 1);
+        if (b.k === 'm') {
+          e.hp -= 1;
+        } else if (z === 'trk') {
+          e.th++;
+          if (e.th >= 2) {
+            e.tt = 2;
+            e.th = 0;
+            aTx(e.x, e.y - 20, 'ГУСЕНИЦА!', '#f0b90b');
+          }
+        } else {
+          e.th = 0;
+          if (z === 'tur') {
+            e.mt = 1;
+            aTx(e.x, e.y - 28, 'ПУЛЕМЁТ!', '#58a6ff');
+          }
+          if (Math.random() < 0.1) {
+            e.hp = 0;
+            ud.st.a++;
+                        aTx(e.x, e.y - 35, 'БОЕУКЛАДКА!', '#ff7b72');
+          } else {
+            e.hp -= b.d;
+            if (e.hp > 0 && e.ft <= 0 && Math.random() < 0.25) {
+              e.ft = 6; e.fk = 0; ud.st.f++;
+              aTx(e.x, e.y - 30, 'ПОДЖОГ!', '#ffa657');
+            }
+          }
+        }
+        if (e.hp <= 0) klE(j);
+        break;
+      }
+    } else {
+      var z = zn(pl, b.x, b.y);
+      if (z) {
+        bl.splice(i, 1);
+        if (b.k === 'm') pl.hp -= b.d;
+        else if (z === 'trk') {
+          pl.th++;
+          if (pl.th >= 2) {
+            pl.tt = pl.tf; pl.th = 0; ud.st.t++; sv();
+            aTx(pl.x, pl.y - 25, 'ГУСЕНИЦА!', '#f85149');
+          }
+        } else {
+          pl.th = 0;
+          if (z === 'tur') { pl.mt = 1; aTx(pl.x, pl.y - 30, 'ПУЛЕМЁТ АКТИВЕН!', '#f0b90b'); }
+          pl.hp -= b.d;
+        }
+        if (pl.hp <= 0) {
+          run = 0; ud.st.d++; sv();
+          document.getElementById('eT').textContent = 'УНИЧТОЖЕН';
+          document.getElementById('eD').textContent = 'Убито: ' + sk;
+          shM('mEnd'); return;
+        }
+      }
+    }
+  }
+  for (var i = tx.length - 1; i >= 0; i--) { tx[i].y -= 30 * dt; tx[i].l -= dt; if (tx[i].l <= 0) tx.splice(i, 1); }
+  document.getElementById('hArm').textContent = Math.max(0, Math.ceil(pl.hp * 10) / 10) + '/' + pl.mh;
+  document.getElementById('hBar').style.width = Math.max(0, (pl.hp / pl.mh) * 100) + '%';
+  document.getElementById('hRel').textContent = pl.rc > 0 ? pl.rc.toFixed(1) + 'с' : 'Готов';
+  document.getElementById('hTrk').textContent = pl.tt > 0 ? 'СБИТА' : 'Целы';
+  document.getElementById('hMg').textContent = pl.mt > 0 ? 'ПУЛЕМЁТ!' : '';
+  document.getElementById('hKil').textContent = sk;
+  document.getElementById('hPts').textContent = pts();
+  document.getElementById('hTim').textContent = cf.md === 'hold' ? (rf ? 'Врагов: ' + en.length : 'Подмога: ' + Math.max(0, Math.ceil(120 - elT)) + 'с') : 'Врагов: ' + en.length;
+  document.getElementById('bHeal').disabled = hlCd > 0;
+}
+function klE(i) { aTx(en[i].x, en[i].y, 'УБИТ!', '#3fb950'); en.splice(i, 1); sk++; ud.st.k++; sv(); }
+function drw() {
+  var x = pl.x - cv.width / 2, y = pl.y - cv.height / 2;
+  cx.fillStyle = cf.mp === 'city' ? '#33363b' : (cf.mp === 'desert' ? '#7c6544' : '#2b3a24');
+  cx.fillRect(0, 0, cv.width, cv.height);
+  cx.save(); cx.translate(-x, -y);
+  cx.strokeStyle = '#da3633'; cx.lineWidth = 6; cx.strokeRect(0, 0, W, H);
+  for (var i = 0; i < ob.length; i++) { var o = ob[i]; cx.fillStyle = '#4a5248'; cx.fillRect(o.x, o.y, o.w, o.h); }
+  for (var i = 0; i < al.length; i++) dTk(al[i], '#2f6f9f', 'Союзник', 0);
+  for (var i = 0; i < en.length; i++) dTk(en[i], cf.fc === 'nato' ? '#8c6d46' : '#585c61', en[i].nm, 1);
+  dTk(pl, pl.c, TKS[cf.tk].n, 0);
+  for (var i = 0; i < bl.length; i++) {
+    var b = bl[i]; cx.beginPath(); cx.fillStyle = b.k === 'm' ? '#f0b90b' : '#fff';
+    cx.arc(b.x, b.y, b.k === 'm' ? 2.5 : 5, 0, Math.PI * 2); cx.fill();
+  }
+  cx.font = 'bold 14px Arial'; cx.textAlign = 'center';
+  for (var i = 0; i < tx.length; i++) { cx.fillStyle = tx[i].c; cx.fillText(tx[i].t, tx[i].x, tx[i].y); }
+  cx.restore();
+}
+function dTk(t, c, l, b) {
+  cx.save(); cx.translate(t.x, t.y);
+  if (b) {
+    cx.fillStyle = '#111'; cx.fillRect(-25, -34, 50, 6);
+    cx.fillStyle = t.ft > 0 ? '#ffa657' : '#da3633'; cx.fillRect(-25, -34, 50 * Math.max(0, t.hp / t.mh), 6);
+  }
+  cx.fillStyle = '#fff'; cx.font = '11px Arial'; cx.textAlign = 'center'; cx.fillText(l, 0, -38);
+  cx.rotate(t.a);
+  var th = (t.h * 0.36) / 1.5;
+  cx.fillStyle = t.tt > 0 ? '#da3633' : '#1b1f23';
+  cx.fillRect(-t.w / 2, -t.h / 2, t.w, th);
+  cx.fillRect(-t.w / 2, t.h / 2 - th, t.w, th);
+  cx.fillStyle = c; cx.fillRect(-t.w / 2 + 2, -t.h / 2 + th, t.w - 4, t.h - th * 2);
+  cx.rotate(t.ta - t.a);
+  cx.fillStyle = '#1f2428'; cx.fillRect(0, -3.5, 34, 7);
+  cx.beginPath(); cx.fillStyle = c; cx.arc(0, 0, 13, 0, Math.PI * 2); cx.fill();
+  cx.restore();
+}
+updM();
+</script>
+</body>
+</html>
+
