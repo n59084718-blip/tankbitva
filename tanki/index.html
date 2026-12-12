@@ -699,6 +699,249 @@ function upd(dt) {
 
   if (cf.dev === 'pc') {
     pl.ta = Math.atan2(ms.y + (pl.y - cv.height / 2) - pl.y, ms.x + (pl.x - cv.width / 2) - pl.x);
+     } else {
+    pl.ta = pl.a;
+  }
+
+  for (var i = 0; i < al.length; i++) {
+    var a = al[i];
+    if (en.length > 0) {
+      var e = en[0];
+      var g = Math.atan2(e.y - a.y, e.x - a.x);
+      a.a = g; a.ta = g;
+      if (Math.hypot(e.x - a.x, e.y - a.y) > 220) {
+        var nx3 = a.x + Math.cos(g) * 160 * dt;
+        var ny3 = a.y + Math.sin(g) * 160 * dt;
+        if (!hOb(nx3, a.y, 20)) a.x = nx3;
+        if (!hOb(a.x, ny3, 20)) a.y = ny3;
+      }
+      a.rl -= dt;
+      if (a.rl <= 0) { a.rl = 1.6; aBl(a.x, a.y, a.ta, 'p', 's', 50, false); }
+    }
+  }
+
+  for (var i = en.length - 1; i >= 0; i--) {
+    var e = en[i];
+    if (e.ft > 0) {
+      e.ft -= dt; e.fk += dt;
+      if (e.fk >= 2) {
+        e.fk = 0; e.hp -= e.mh * 0.25;
+        aTx(e.x, e.y - 25, 'ПОЖАР!', '#ff7b72');
+        if (e.hp <= 0) { klE(i); continue; }
+      }
+    }
+    if (e.tt > 0) e.tt = Math.max(0, e.tt - dt);
+    if (e.mt > 0) {
+      e.mt -= dt; e.mc -= dt;
+      if (e.mc <= 0) { e.mc = 0.03; aBl(e.x, e.y, e.ta, 'e', 'm', 0.1, false); }
+    }
+    var d = Math.hypot(pl.x - e.x, pl.y - e.y);
+    var g = Math.atan2(pl.y - e.y, pl.x - e.x);
+    e.ta = g;
+    e.a = g;
+    if (e.tt <= 0 && d > 250) {
+      var nx4 = e.x + Math.cos(g) * e.sp * dt;
+      var ny4 = e.y + Math.sin(g) * e.sp * dt;
+      if (!hOb(nx4, e.y, 22)) e.x = nx4;
+      if (!hOb(e.x, ny4, 22)) e.y = ny4;
+    }
+    e.rl -= dt;
+    if (e.rl <= 0 && d < 720) { e.rl = 2.8; aBl(e.x, e.y, e.ta, 'e', 's', 1, false); }
+  }
+
+  for (var i = bl.length - 1; i >= 0; i--) {
+    var b = bl[i];
+    b.x += b.vx * dt; b.y += b.vy * dt; b.l -= dt;
+    if (b.l <= 0 || hOb(b.x, b.y, 3)) {
+      if (b.kv2) kv2Splash(b.x, b.y, null);
+      bl.splice(i, 1);
+      continue;
+    }
+    if (b.o === 'p') {
+      for (var j = en.length - 1; j >= 0; j--) {
+        var e = en[j];
+        var z = zn(e, b.x, b.y);
+        if (!z) continue;
+        bl.splice(i, 1);
+        if (b.kv2) {
+          e.hp = 0;
+          ud.st.a++;
+          aTx(e.x, e.y - 35, 'КВ-2: 100% ВЗРЫВ БК!', '#ff7b72');
+          kv2Splash(b.x, b.y, e);
+        } else if (b.k === 'm') {
+          e.hp -= 1;
+        } else if (z === 'trk') {
+          e.th++;
+          if (e.th >= 2) { e.tt = 2; e.th = 0; aTx(e.x, e.y - 20, 'ГУСЕНИЦА!', '#f0b90b'); }
+        } else {
+          e.th = 0;
+          if (z === 'tur') { e.mt = 1; aTx(e.x, e.y - 28, 'ПУЛЕМЁТ!', '#58a6ff'); }
+          if (Math.random() < 0.1) {
+            e.hp = 0; ud.st.a++;
+            aTx(e.x, e.y - 35, 'БОЕУКЛАДКА!', '#ff7b72');
+          } else {
+            e.hp -= b.d;
+            if (e.hp > 0 && e.ft <= 0 && Math.random() < 0.25) {
+              e.ft = 6; e.fk = 0; ud.st.f++;
+              aTx(e.x, e.y - 30, 'ПОДЖОГ!', '#ffa657');
+            }
+          }
+        }
+        if (e.hp <= 0) klE(j);
+        break;
+      }
+    } else {
+      var z = zn(pl, b.x, b.y);
+      if (z) {
+        bl.splice(i, 1);
+        if (b.k === 'm') pl.hp -= b.d;
+        else if (z === 'trk') {
+          pl.th++;
+          if (pl.th >= 2) { pl.tt = pl.tf; pl.th = 0; ud.st.t++; sv(); aTx(pl.x, pl.y - 25, 'ГУСЕНИЦА СБИТА!', '#f85149'); }
+        } else {
+          pl.th = 0;
+          if (z === 'tur') { pl.mt = 1; aTx(pl.x, pl.y - 30, 'ПУЛЕМЁТ АКТИВЕН!', '#f0b90b'); }
+          pl.hp -= b.d;
+        }
+        if (pl.hp <= 0) {
+          run = 0; ud.st.d++; sv();
+          document.getElementById('eT').textContent = 'УНИЧТОЖЕН';
+          document.getElementById('eD').textContent = 'Убито: ' + sk;
+          shM('mEnd'); return;
+        }
+      }
+    }
+  }
+
+  for (var i = tx.length - 1; i >= 0; i--) {
+    tx[i].y -= 30 * dt; tx[i].l -= dt;
+    if (tx[i].l <= 0) tx.splice(i, 1);
+  }
+
+  document.getElementById('hArm').textContent = Math.max(0, Math.ceil(pl.hp * 10) / 10) + '/' + pl.mh;
+  document.getElementById('hBar').style.width = Math.max(0, (pl.hp / pl.mh) * 100) + '%';
+  document.getElementById('hRel').textContent = pl.rc > 0 ? pl.rc.toFixed(1) + 'с' : 'Готов';
+  document.getElementById('hTrk').textContent = pl.tt > 0 ? 'СБИТА (поворот)' : 'Целы';
+  document.getElementById('hMg').textContent = pl.mt > 0 ? 'ПУЛЕМЁТ!' : '';
+  document.getElementById('hKil').textContent = sk;
+  document.getElementById('hPts').textContent = pts();
+
+  var domEl = document.getElementById('hDomInfo');
+  if (cf.md === 'dom') {
+    document.getElementById('hTim').textContent = 'Превосходство: ' + domScore + ' / 1000';
+    domEl.textContent = 'Точек захвачено: ' + caps.filter(function(c){ return c.captured; }).length + ' / 3';
+  } else if (cf.md === 'hold') {
+    domEl.textContent = '';
+    document.getElementById('hTim').textContent = rf ? 'Врагов: ' + en.length : 'Подмога: ' + Math.max(0, Math.ceil(120 - elT)) + 'с';
+  } else {
+    domEl.textContent = '';
+    document.getElementById('hTim').textContent = 'Бесконечный | Врагов: ' + en.length;
+  }
+
+  document.getElementById('bHeal').disabled = hlCd > 0;
+}
+
+function klE(i) {
+  aTx(en[i].x, en[i].y, 'УБИТ!', '#3fb950');
+  en.splice(i, 1); sk++; ud.st.k++; sv();
+}
+
+function drw() {
+  var x = pl.x - cv.width / 2;
+  var y = pl.y - cv.height / 2;
+  cx.fillStyle = cf.mp === 'city' ? '#33363b' : (cf.mp === 'desert' ? '#7c6544' : '#2b3a24');
+  cx.fillRect(0, 0, cv.width, cv.height);
+  cx.save();
+  cx.translate(-x, -y);
+  cx.strokeStyle = '#da3633';
+  cx.lineWidth = 6;
+  cx.strokeRect(0, 0, W, H);
+
+  for (var i = 0; i < caps.length; i++) {
+    var cp = caps[i];
+    cx.beginPath();
+    cx.arc(cp.x, cp.y, cp.r, 0, Math.PI * 2);
+    cx.fillStyle = cp.captured ? 'rgba(218, 54, 51, 0.18)' : 'rgba(255, 255, 255, 0.08)';
+    cx.fill();
+    cx.lineWidth = 3;
+    cx.strokeStyle = cp.captured ? '#da3633' : '#f0b90b';
+    cx.stroke();
+
+    cx.fillStyle = '#e6edf3';
+    cx.fillRect(cp.x - 2, cp.y - 45, 4, 45);
+    if (cp.captured) {
+      cx.fillStyle = '#da3633';
+      cx.fillRect(cp.x + 2, cp.y - 45, 32, 20);
+    } else if (cp.prog > 0) {
+      cx.fillStyle = '#f0b90b';
+      cx.font = 'bold 14px Arial';
+      cx.textAlign = 'center';
+      cx.fillText('Захват: ' + Math.floor(cp.prog * 10) + '%', cp.x, cp.y - 52);
+    }
+    cx.fillStyle = '#fff';
+    cx.font = 'bold 16px Arial';
+    cx.textAlign = 'center';
+    cx.fillText('Точка ' + cp.name, cp.x, cp.y + 18);
+  }
+
+  for (var i = 0; i < ob.length; i++) {
+    var o = ob[i];
+    cx.fillStyle = '#4a5248';
+    cx.fillRect(o.x, o.y, o.w, o.h);
+  }
+  for (var i = 0; i < al.length; i++) dTk(al[i], '#2f6f9f', 'Союзник', 0);
+  for (var i = 0; i < en.length; i++) dTk(en[i], cf.fc === 'nato' ? '#8c6d46' : '#585c61', en[i].nm, 1);
+  dTk(pl, pl.c, TKS[cf.tk].n, 0);
+
+  for (var i = 0; i < bl.length; i++) {
+    var b = bl[i];
+    cx.beginPath();
+    cx.fillStyle = b.kv2 ? '#ff7b72' : (b.k === 'm' ? '#f0b90b' : '#fff');
+    cx.arc(b.x, b.y, b.kv2 ? 8 : (b.k === 'm' ? 2.5 : 5), 0, Math.PI * 2);
+    cx.fill();
+  }
+
+  cx.font = 'bold 14px Arial';
+  cx.textAlign = 'center';
+  for (var i = 0; i < tx.length; i++) {
+    cx.fillStyle = tx[i].c;
+    cx.fillText(tx[i].t, tx[i].x, tx[i].y);
+  }
+  cx.restore();
+}
+
+function dTk(t, c, l, b) {
+  cx.save();
+  cx.translate(t.x, t.y);
+  if (b) {
+    cx.fillStyle = '#111';
+    cx.fillRect(-25, -34, 50, 6);
+    cx.fillStyle = t.ft > 0 ? '#ffa657' : '#da3633';
+    cx.fillRect(-25, -34, 50 * Math.max(0, t.hp / t.mh), 6);
+  }
+  cx.fillStyle = '#fff';
+  cx.font = '11px Arial';
+  cx.textAlign = 'center';
+  cx.fillText(l, 0, -38);
+  cx.rotate(t.a);
+  var th = (t.h * 0.36) / 1.5;
+  cx.fillStyle = t.tt > 0 ? '#da3633' : '#1b1f23';
+  cx.fillRect(-t.w / 2, -t.h / 2, t.w, th);
+  cx.fillRect(-t.w / 2, t.h / 2 - th, t.w, th);
+  cx.fillStyle = c;
+  cx.fillRect(-t.w / 2 + 2, -t.h / 2 + th, t.w - 4, t.h - th * 2);
+  cx.rotate(t.ta - t.a);
+  cx.fillStyle = '#1f2428';
+  cx.fillRect(0, -3.5, 34, 7);
+  cx.beginPath();
+  cx.fillStyle = c;
+  cx.arc(0, 0, 13, 0, Math.PI * 2);
+  cx.fill();
+  cx.restore();
+}
+
+updM();
 </script>
 </body>
 </html>
+
