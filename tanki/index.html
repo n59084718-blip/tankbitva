@@ -217,14 +217,7 @@ var CAMOS = [
   { id: 'tiger',  name: 'Тигровый оскал',       cost: 1 }
 ];
 
-var PH = [
-  'Скоро будем!',
-  'Приём, в рации помехи...',
-  'Я чайник в танке забыл!',
-  'Двигатель урчит, едем!',
-  'Справа куст шевельнулся... А, ветер.',
-  'Броня крепка!'
-];
+var PH = ['Скоро будем!', 'Приём, в рации помехи...', 'Я чайник в танке забыл!', 'Двигатель урчит, едем!', 'Броня крепка!'];
 
 var AC = [
   { t: 'Новобранец', d: '10 врагов', s: 'k', g: 10 },
@@ -244,13 +237,8 @@ function defD() {
     camos: { none: true, forest: false, winter: false, desert: false, tiger: false },
     activeCamo: 'none',
     up: {
-      t34:   { a: 0, t: 0, r: 0 },
-      t3485: { a: 0, t: 0, r: 0 },
-      t90:   { a: 0, t: 0, r: 0 },
-      bt5:   { a: 0, t: 0, r: 0 },
-      kv2:   { a: 0, t: 0, r: 0 },
-      is1:   { a: 0, t: 0, r: 0 },
-      is2:   { a: 0, t: 0, r: 0 }
+      t34: { a: 0, t: 0, r: 0 }, t3485: { a: 0, t: 0, r: 0 }, t90: { a: 0, t: 0, r: 0 },
+      bt5: { a: 0, t: 0, r: 0 }, kv2: { a: 0, t: 0, r: 0 }, is1: { a: 0, t: 0, r: 0 }, is2: { a: 0, t: 0, r: 0 }
     }
   };
 }
@@ -264,9 +252,10 @@ function fixUserData(raw) {
   if (!d.unlocked) d.unlocked = { bt5: false, kv2: false, is1: false, is2: false };
   if (!d.camos) d.camos = { none: true, forest: false, winter: false, desert: false, tiger: false };
   if (!d.activeCamo) d.activeCamo = 'none';
-  ['t34', 't3485', 't90', 'bt5', 'kv2', 'is1', 'is2'].forEach(function(k) {
-    if (!d.up[k]) d.up[k] = { a: 0, t: 0, r: 0 };
-  });
+  var keysList = ['t34', 't3485', 't90', 'bt5', 'kv2', 'is1', 'is2'];
+  for (var i = 0; i < keysList.length; i++) {
+    if (!d.up[keysList[i]]) d.up[keysList[i]] = { a: 0, t: 0, r: 0 };
+  }
   return d;
 }
 
@@ -275,10 +264,7 @@ function loadSavedSession() {
     var savedNick = localStorage.getItem('tk_cur_user');
     if (savedNick) {
       var a = JSON.parse(localStorage.getItem('tk_ac') || '{}');
-      if (a[savedNick]) {
-        usr = savedNick;
-        ud = fixUserData(a[savedNick].d);
-      }
+      if (a[savedNick]) { usr = savedNick; ud = fixUserData(a[savedNick].d); }
     }
   } catch (e) {}
 }
@@ -288,18 +274,13 @@ function sv() {
     try {
       localStorage.setItem('tk_cur_user', usr);
       var a = JSON.parse(localStorage.getItem('tk_ac') || '{}');
-      if (a[usr]) {
-        a[usr].d = ud;
-        localStorage.setItem('tk_ac', JSON.stringify(a));
-      }
+      if (a[usr]) { a[usr].d = ud; localStorage.setItem('tk_ac', JSON.stringify(a)); }
     } catch (e) {}
   }
   updM();
 }
 
-function pts() {
-  return Math.max(0, Math.floor(ud.st.k / 5) - ud.sp);
-}
+function pts() { return Math.max(0, Math.floor(ud.st.k / 5) - ud.sp); }
 
 function updM() {
   document.getElementById('lAcc').textContent = usr || 'Гость';
@@ -313,51 +294,39 @@ function updM() {
     { id: 'card_is1', key: 'is1', ok: '<b>ИС-1</b><br>12 ХП, как КВ-2 + переключение на пулемёт [Q]', no: '<b>ИС-1 [Ветка]</b><br>Войди в аккаунт и открой в Ветке прокачки' },
     { id: 'card_is2', key: 'is2', ok: '<b>ИС-2</b><br>14 ХП, заряд 5с (1/3 ХП врага) + пулемёт [Q]', no: '<b>ИС-2 [Ветка]</b><br>Убей 150 танков на ИС-1' }
   ];
-  locks.forEach(function(item) {
+  for (var i = 0; i < locks.length; i++) {
+    var item = locks[i];
     var el = document.getElementById(item.id);
-    if (ud.unlocked[item.key]) {
-      el.classList.remove('locked');
-      el.innerHTML = item.ok;
-    } else {
-      el.classList.add('locked');
-      el.innerHTML = item.no;
-    }
-  });
+    if (ud.unlocked[item.key]) { el.classList.remove('locked'); el.innerHTML = item.ok; }
+    else { el.classList.add('locked'); el.innerHTML = item.no; }
+  }
 }
 
 function reg() {
-  var n = document.getElementById('iN').value.trim();
-  var p = document.getElementById('iP').value.trim();
-  var m = document.getElementById('aMsg');
+  var n = document.getElementById('iN').value.trim(), p = document.getElementById('iP').value.trim(), m = document.getElementById('aMsg');
   if (!n || !p) { m.style.color = '#f85149'; m.textContent = 'Введи ник и пароль'; return; }
   var a = JSON.parse(localStorage.getItem('tk_ac') || '{}');
   if (a[n]) { m.style.color = '#f85149'; m.textContent = 'Ник занят! Нажми «Войти».'; return; }
   a[n] = { p: p, d: defD() };
   localStorage.setItem('tk_ac', JSON.stringify(a));
-  usr = n; ud = fixUserData(a[n].d);
-  sv();
+  usr = n; ud = fixUserData(a[n].d); sv();
   m.style.color = '#3fb950'; m.textContent = 'Аккаунт создан и сохранён!';
   setTimeout(function() { clM('mAuth'); }, 500);
 }
 
 function log() {
-  var n = document.getElementById('iN').value.trim();
-  var p = document.getElementById('iP').value.trim();
-  var m = document.getElementById('aMsg');
+  var n = document.getElementById('iN').value.trim(), p = document.getElementById('iP').value.trim(), m = document.getElementById('aMsg');
   var a = JSON.parse(localStorage.getItem('tk_ac') || '{}');
   if (!a[n] || a[n].p !== p) { m.style.color = '#f85149'; m.textContent = 'Неверный ник или пароль'; return; }
-  usr = n; ud = fixUserData(a[n].d);
-  sv();
+  usr = n; ud = fixUserData(a[n].d); sv();
   m.style.color = '#3fb950'; m.textContent = 'Вход выполнен! Прогресс загружен.';
   setTimeout(function() { clM('mAuth'); }, 500);
 }
 
 function logoutAcc() {
-  usr = null;
-  ud = defD();
+  usr = null; ud = defD();
   try { localStorage.removeItem('tk_cur_user'); } catch (e) {}
-  updM();
-  clM('mAuth');
+  updM(); clM('mAuth');
 }
 
 var cf = { dev: 'pc', tk: 't34', md: 'hold', fc: 'nato', df: '1', mp: 'field' };
@@ -378,48 +347,60 @@ function pkTank(tk, el) {
 function shM(id) { document.getElementById(id).classList.remove('hid'); }
 function clM(id) { document.getElementById(id).classList.add('hid'); }
 
-function opTree() {
-  renderTree();
-  shM('mTree');
+function makeRow(title, btnText, disabled, onClickFn, badgeColor) {
+  var row = document.createElement('div');
+  row.className = 'ri';
+  var info = document.createElement('div');
+  info.innerHTML = title;
+  row.appendChild(info);
+  if (badgeColor) {
+    var b = document.createElement('b');
+    b.style.color = badgeColor;
+    b.textContent = btnText;
+    row.appendChild(b);
+  } else {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn b-gold';
+    btn.textContent = btnText;
+    btn.disabled = disabled;
+    btn.onclick = onClickFn;
+    row.appendChild(btn);
+  }
+  return row;
 }
 
-function claimIs1() {
-  if (!usr || ud.unlocked.is1) return;
-  ud.unlocked.is1 = true;
-  sv();
-  renderTree();
-}
-
-function claimIs2() {
-  if (!usr || !ud.unlocked.is1 || ud.unlocked.is2 || ud.st.is1k < 150) return;
-  ud.unlocked.is2 = true;
-  sv();
-  renderTree();
-}
+function opTree() { renderTree(); shM('mTree'); }
+function claimIs1() { if (!usr || ud.unlocked.is1) return; ud.unlocked.is1 = true; sv(); renderTree(); }
+function claimIs2() { if (!usr || !ud.unlocked.is1 || ud.unlocked.is2 || ud.st.is1k < 150) return; ud.unlocked.is2 = true; sv(); renderTree(); }
 
 function renderTree() {
   var box = document.getElementById('treeBody');
+  box.innerHTML = '';
   if (!usr) {
-    box.innerHTML = '<div class="ri"><div><b>Войди в аккаунт!</b><br>Танк ИС-1 выдаётся бесплатно всем игрокам, вошедшим в свой аккаунт.</div><button type="button" class="btn b-gold" onclick="clM(\'mTree\');shM(\'mAuth\')">Войти</button></div>';
+    box.appendChild(makeRow('<b>Войди в аккаунт!</b><br>Танк ИС-1 выдаётся бесплатно всем игрокам, вошедшим в свой аккаунт.', 'Войти', false, function() { clM('mTree'); shM('mAuth'); }, null));
     return;
   }
-
-  var html = '';
-  html += '<div class="ri ' + (ud.unlocked.is1 ? 'done' : '') + '"><div><b>1. Тяжёлый танк ИС-1</b> (12 ХП, 100% БК + фугас 3м, пулемёт [Q])</div>' +
-    (ud.unlocked.is1 ? '<b style="color:#3fb950">Получен</b>' : '<button type="button" class="btn" onclick="claimIs1()">Получить бесплатно</button>') + '</div>';
+  box.appendChild(makeRow('<b>1. Тяжёлый танк ИС-1</b> (12 ХП, 100% БК + фугас 3м, пулемёт [Q])', ud.unlocked.is1 ? 'Получен' : 'Получить бесплатно', false, claimIs1, ud.unlocked.is1 ? '#3fb950' : null));
 
   if (ud.unlocked.is1) {
-    html += '<div class="hist-box"><b>Историческая справка (ИС-1):</b> ИС-1 (он же ИС-85 или Объект 237) — первый серийный тяжёлый танк семейства «Иосиф Сталин», принятый на вооружение 4 сентября 1943 года. Создавался для борьбы с тяжёлыми немецкими танками «Тигр» и «Пантера».</div>';
+    var h1 = document.createElement('div');
+    h1.className = 'hist-box';
+    h1.innerHTML = '<b>Историческая справка (ИС-1):</b> ИС-1 (он же ИС-85 или Объект 237) — первый серийный тяжёлый танк семейства «Иосиф Сталин», принятый на вооружение 4 сентября 1943 года. Создавался для борьбы с тяжёлыми немецкими танками «Тигр» и «Пантера».';
+    box.appendChild(h1);
 
     var kIs1 = ud.st.is1k || 0;
-    html += '<div class="ri ' + (ud.unlocked.is2 ? 'done' : '') + '" style="margin-top:10px"><div><b>2. Тяжёлый танк ИС-2</b> (14 ХП, заряд 5с — сносит 1/3 ХП врага, пулемёт [Q])<br><small>Условие: убить 150 врагов <b>играя на ИС-1</b> (' + Math.min(kIs1, 150) + ' / 150)</small></div>' +
-      (ud.unlocked.is2 ? '<b style="color:#3fb950">Получен</b>' : '<button type="button" class="btn" ' + (kIs1 < 150 ? 'disabled' : '') + ' onclick="claimIs2()">Открыть ИС-2</button>') + '</div>';
+    var r2 = makeRow('<b>2. Тяжёлый танк ИС-2</b> (14 ХП, заряд 5с — сносит 1/3 ХП врага, пулемёт [Q])<br><small>Условие: убить 150 врагов <b>играя на ИС-1</b> (' + Math.min(kIs1, 150) + ' / 150)</small>', ud.unlocked.is2 ? 'Получен' : 'Открыть ИС-2', kIs1 < 150, claimIs2, ud.unlocked.is2 ? '#3fb950' : null);
+    r2.style.marginTop = '10px';
+    box.appendChild(r2);
 
     if (ud.unlocked.is2) {
-      html += '<div class="hist-box"><b>Историческая справка (ИС-2):</b> ИС-2 (Объект 240) — советский тяжёлый танк периода Великой Отечественной войны, принятый на вооружение 31 октября 1943 года. Оснащённый мощнейшей 122-мм пушкой Д-25Т, он стал самым сильным серийным тяжёлым танком СССР и сыграл решающую роль при штурме городов-крепостей.</div>';
+      var h2 = document.createElement('div');
+      h2.className = 'hist-box';
+      h2.innerHTML = '<b>Историческая справка (ИС-2):</b> ИС-2 (Объект 240) — советский тяжёлый танк периода Великой Отечественной войны, принятый на вооружение 31 октября 1943 года. Оснащённый мощнейшей 122-мм пушкой Д-25Т, он стал самым сильным серийным тяжёлым танком СССР и сыграл решающую роль при штурме городов-крепостей.';
+      box.appendChild(h2);
     }
   }
-  box.innerHTML = html;
 }
 
 function opProf() {
@@ -439,32 +420,9 @@ function opProf() {
 var sT = 't34';
 function opShop() { sTk(cf.tk); shM('mShop'); }
 function sTk(t) { sT = t; rShop(); }
-
-function buyTank(tk, cost) {
-  if (pts() < cost || ud.unlocked[tk]) return;
-  ud.unlocked[tk] = true;
-  ud.sp += cost;
-  sv(); rShop();
-}
-
+function buyTank(tk, cost) { if (pts() < cost || ud.unlocked[tk]) return; ud.unlocked[tk] = true; ud.sp += cost; sv(); rShop(); }
 function buyOrEquipCamo(id, cost) {
-  if (ud.camos[id]) {
-    ud.activeCamo = id;
-    sv(); rShop();
-    return;
-  }
-  if (pts() < cost) return;
-  ud.camos[id] = true;
-  ud.activeCamo = id;
-  ud.sp += cost;
-  sv(); rShop();
-}
-
-function rShop() {
-  var p = pts();
-  document.getElementById('sP').textContent = p;
-
-  var hUnlock = '';
+```javascript
 var cv = document.getElementById('cvs');
 var cx = cv.getContext('2d');
 function rs() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
@@ -474,7 +432,12 @@ rs();
 var METER = 55;
 var W = 2800, H = 2000;
 var run = 0, lT = 0, pl = null;
-var en = [], al = [], bl = [], ob = [], tx = [], caps = [];
+var en = new Array();
+var al = new Array();
+var bl = new Array();
+var ob = new Array();
+var tx = new Array();
+var caps = new Array();
 var spT = 0, elT = 0, rf = 0, rdT = 0, hlCd = 0, sk = 0;
 var domScore = 0, domTick = 0;
 var ks = {};
@@ -496,22 +459,13 @@ var jz = document.getElementById('jz');
 var jk = document.getElementById('jk');
 jz.addEventListener('touchstart', mvJ, { passive: false });
 jz.addEventListener('touchmove', mvJ, { passive: false });
-jz.addEventListener('touchend', function() {
-  jy.a = 0; jy.dx = 0; jy.dy = 0;
-  jk.style.transform = 'translate(0px,0px)';
-});
+jz.addEventListener('touchend', function() { jy.a = 0; jy.dx = 0; jy.dy = 0; jk.style.transform = 'translate(0px,0px)'; });
 
 function mvJ(e) {
   e.preventDefault();
-  var t = e.touches[0];
-  var r = jz.getBoundingClientRect();
-  var dx = t.clientX - (r.left + 55);
-  var dy = t.clientY - (r.top + 55);
-  var d = Math.hypot(dx, dy);
-  if (d > 38) {
-    dx = (dx / d) * 38;
-    dy = (dy / d) * 38;
-  }
+  var t = e.touches.item(0), r = jz.getBoundingClientRect();
+  var dx = t.clientX - (r.left + 55), dy = t.clientY - (r.top + 55), d = Math.hypot(dx, dy);
+  if (d > 38) { dx = (dx / d) * 38; dy = (dy / d) * 38; }
   jy.a = 1; jy.dx = dx / 38; jy.dy = dy / 38;
   jk.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
 }
@@ -520,10 +474,11 @@ function mFire(e) {
   if (e) e.preventDefault();
   if (!run) return;
   if (en.length > 0) {
-    var nr = en[0], md = 999999;
+    var nr = en.at(0), md = 999999;
     for (var i = 0; i < en.length; i++) {
-      var d = Math.hypot(en[i].x - pl.x, en[i].y - pl.y);
-      if (d < md) { md = d; nr = en[i]; }
+      var curE = en.at(i);
+      var d = Math.hypot(curE.x - pl.x, curE.y - pl.y);
+      if (d < md) { md = d; nr = curE; }
     }
     pl.ta = Math.atan2(nr.y - pl.y, nr.x - pl.x);
   }
@@ -531,8 +486,7 @@ function mFire(e) {
 }
 
 function switchWeapon() {
-  if (!run || !pl || !pl.hasSwitchMg) return;
-  if (pl.switchCd > 0) return;
+  if (!run || !pl || !pl.hasSwitchMg || pl.switchCd > 0) return;
   pl.mgMode = !pl.mgMode;
   pl.switchCd = 10.0;
   aTx(pl.x, pl.y - 32, pl.mgMode ? 'РЕЖИМ: ПУЛЕМЁТ!' : 'РЕЖИМ: ПУШКА!', '#58a6ff');
@@ -550,7 +504,8 @@ function go() {
     kind: cf.tk, camo: ud.activeCamo,
     hasSwitchMg: !!t.hasSwitchMg, mgMode: false, switchCd: 0, manualMgCd: 0
   };
-  en = []; al = []; bl = []; ob = []; tx = []; caps = [];
+  en = new Array(); al = new Array(); bl = new Array();
+  ob = new Array(); tx = new Array(); caps = new Array();
   spT = 0; elT = 0; rf = 0; rdT = 0; hlCd = 0; sk = 0;
   domScore = 0; domTick = 0;
 
@@ -562,13 +517,9 @@ function go() {
   }
 
   for (var i = 0; i < 36; i++) {
-    var ow = 90 + Math.random() * 90;
-    var oh = 60 + Math.random() * 80;
-    var ox = 180 + Math.random() * (W - 360 - ow);
-    var oy = 180 + Math.random() * (H - 360 - oh);
-    if (Math.hypot(ox - W / 2, oy - H / 2) > 260) {
-      ob.push({ x: ox, y: oy, w: ow, h: oh });
-    }
+    var ow = 90 + Math.random() * 90, oh = 60 + Math.random() * 80;
+    var ox = 180 + Math.random() * (W - 360 - ow), oy = 180 + Math.random() * (H - 360 - oh);
+    if (Math.hypot(ox - W / 2, oy - H / 2) > 260) ob.push({ x: ox, y: oy, w: ow, h: oh });
   }
 
   document.getElementById('menu').classList.add('hid');
@@ -586,8 +537,7 @@ function go() {
 }
 
 function exMenu() {
-  run = 0;
-  sv();
+  run = 0; sv();
   document.getElementById('hud').classList.add('hid');
   document.getElementById('rad').classList.add('hid');
   document.getElementById('mob').classList.add('hid');
@@ -596,10 +546,7 @@ function exMenu() {
 
 function heal() {
   if (!run || hlCd > 0 || pl.hp >= pl.mh) return;
-  pl.hp = pl.mh;
-  hlCd = 30;
-  ud.st.r++;
-  sv();
+  pl.hp = pl.mh; hlCd = 30; ud.st.r++; sv();
   aTx(pl.x, pl.y - 30, 'РЕМОНТ!', '#3fb950');
 }
 
@@ -607,71 +554,47 @@ function spW() {
   if (rf) return;
   var c = cf.df === '2' ? 5 : (cf.df === '3' ? 7 : (cf.df === '4' ? 1 : 3));
   for (var i = 0; i < c; i++) {
-    var x = 0, y = 0;
-    var s = Math.floor(Math.random() * 4);
+    var x = 0, y = 0, s = Math.floor(Math.random() * 4);
     if (s === 0) { x = Math.random() * W; y = 70; }
     else if (s === 1) { x = Math.random() * W; y = H - 70; }
     else if (s === 2) { x = 70; y = Math.random() * H; }
     else { x = W - 70; y = Math.random() * H; }
-
     var isFast = (i % 2 === 1);
     var tankName = cf.fc === 'nato' ? (isFast ? 'Leopard 2' : 'Abrams') : (isFast ? 'Panther' : 'Tiger');
     var tankSpeed = isFast ? 220 : 110;
-
-    en.push({
-      x: x, y: y, w: 55, h: 40,
-      nm: tankName,
-      a: 0, ta: 0, hp: 100, mh: 100, sp: tankSpeed, rl: 2.5,
-      th: 0, tt: 0, mt: 0, mc: 0, ft: 0, fk: 0
-    });
+    en.push({ x: x, y: y, w: 55, h: 40, nm: tankName, a: 0, ta: 0, hp: 100, mh: 100, sp: tankSpeed, rl: 2.5, th: 0, tt: 0, mt: 0, mc: 0, ft: 0, fk: 0 });
   }
 }
 
 function fPl() {
   if (pl.mgMode) {
-    if (pl.manualMgCd <= 0) {
-      pl.manualMgCd = 0.04;
-      aBl(pl.x, pl.y, pl.ta, 'p', 'm', 2, false);
-    }
+    if (pl.manualMgCd <= 0) { pl.manualMgCd = 0.04; aBl(pl.x, pl.y, pl.ta, 'p', 'm', 2, false); }
     return;
   }
   if (pl.rc > 0) return;
   pl.rc = pl.rm;
-  var isHeavyBlast = (pl.kind === 'kv2' || pl.kind === 'is1');
-  aBl(pl.x, pl.y, pl.ta, 'p', 's', 100 / pl.st, isHeavyBlast);
+  aBl(pl.x, pl.y, pl.ta, 'p', 's', 100 / pl.st, (pl.kind === 'kv2' || pl.kind === 'is1'));
 }
 
 function aBl(x, y, a, o, k, d, isKv2) {
   var s = k === 'm' ? 680 : 540;
-  bl.push({
-    x: x + Math.cos(a) * 34,
-    y: y + Math.sin(a) * 34,
-    vx: Math.cos(a) * s,
-    vy: Math.sin(a) * s,
-    o: o, k: k, d: d, l: 2.5, kv2: !!isKv2
-  });
+  bl.push({ x: x + Math.cos(a) * 34, y: y + Math.sin(a) * 34, vx: Math.cos(a) * s, vy: Math.sin(a) * s, o: o, k: k, d: d, l: 2.5, kv2: !!isKv2 });
 }
 
-function aTx(x, y, t, c) {
-  tx.push({ x: x, y: y, t: t, c: c, l: 1.1 });
-}
+function aTx(x, y, t, c) { tx.push({ x: x, y: y, t: t, c: c, l: 1.1 }); }
 
 function hOb(x, y, r) {
   if (x - r < 20 || x + r > W - 20 || y - r < 20 || y + r > H - 20) return 1;
   for (var i = 0; i < ob.length; i++) {
-    var o = ob[i];
+    var o = ob.at(i);
     if (x + r > o.x && x - r < o.x + o.w && y + r > o.y && y - r < o.y + o.h) return 1;
   }
   return 0;
 }
 
 function zn(tk, bx, by) {
-  var dx = bx - tk.x;
-  var dy = by - tk.y;
-  var c = Math.cos(-tk.a);
-  var s = Math.sin(-tk.a);
-  var lx = dx * c - dy * s;
-  var ly = dx * s + dy * c;
+  var dx = bx - tk.x, dy = by - tk.y, c = Math.cos(-tk.a), s = Math.sin(-tk.a);
+  var lx = dx * c - dy * s, ly = dx * s + dy * c;
   if (Math.abs(lx) > tk.w / 2 + 6 || Math.abs(ly) > tk.h / 2 + 6) return null;
   if (Math.hypot(lx, ly) <= 13) return 'tur';
   if (Math.abs(ly) >= tk.h / 2 - (tk.h / 2 * 0.36) / 1.5) return 'trk';
@@ -681,7 +604,7 @@ function zn(tk, bx, by) {
 function kv2Splash(bx, by, directEnemy) {
   var rad3m = 3 * METER;
   for (var j = en.length - 1; j >= 0; j--) {
-    var other = en[j];
+    var other = en.at(j);
     if (other === directEnemy) continue;
     if (Math.hypot(other.x - bx, other.y - by) <= rad3m) {
       other.hp -= other.mh * 0.5;
@@ -694,14 +617,11 @@ function kv2Splash(bx, by, directEnemy) {
 function lp(n) {
   if (!run) return;
   var dt = Math.min(0.05, (n - lT) / 1000);
-  lT = n;
-  upd(dt);
-  drw();
+  lT = n; upd(dt); drw();
   requestAnimationFrame(lp);
 }
 function upd(dt) {
   elT += dt;
-
   if (cf.md === 'hold') {
     if (!rf && elT >= 120) {
       rf = 1;
@@ -722,62 +642,42 @@ function upd(dt) {
   if (cf.md === 'dom') {
     var capturedCount = 0;
     for (var i = 0; i < caps.length; i++) {
-      var cp = caps[i];
+      var cp = caps.at(i);
       var plIn = Math.hypot(pl.x - cp.x, pl.y - cp.y) <= cp.r;
       var enIn = false;
       for (var j = 0; j < en.length; j++) {
-        if (Math.hypot(en[j].x - cp.x, en[j].y - cp.y) <= cp.r) { enIn = true; break; }
+        var ej = en.at(j);
+        if (Math.hypot(ej.x - cp.x, ej.y - cp.y) <= cp.r) { enIn = true; break; }
       }
       if (!cp.captured && plIn && !enIn) {
         cp.prog += dt;
-        if (cp.prog >= 10) {
-          cp.prog = 10;
-          cp.captured = true;
-          aTx(cp.x, cp.y - 30, 'ТОЧКА ' + cp.name + ' ЗАХВАЧЕНА!', '#ff7b72');
-        }
+        if (cp.prog >= 10) { cp.prog = 10; cp.captured = true; aTx(cp.x, cp.y - 30, 'ТОЧКА ' + cp.name + ' ЗАХВАЧЕНА!', '#ff7b72'); }
       }
       if (cp.captured && !enIn) capturedCount++;
     }
     domTick += dt;
     if (domTick >= 5.0) {
       domTick = 0;
-      if (capturedCount > 0) {
-        domScore += capturedCount * 10;
-        aTx(pl.x, pl.y - 40, '+' + (capturedCount * 10) + ' ОЧКОВ ЗАХВАТА', '#f0b90b');
-      }
+      if (capturedCount > 0) { domScore += capturedCount * 10; aTx(pl.x, pl.y - 40, '+' + (capturedCount * 10) + ' ОЧКОВ', '#f0b90b'); }
     }
     if (domScore >= 1000) {
       run = 0; sv();
       document.getElementById('eT').textContent = 'ПОБЕДА В ПРЕВОСХОДСТВЕ!';
-      document.getElementById('eD').textContent = 'Набрано 1000 очков захвата! Убито врагов: ' + sk;
+      document.getElementById('eD').textContent = 'Набрано 1000 очков захвата! Убито: ' + sk;
       shM('mEnd'); return;
     }
   }
 
   rdT += dt;
-  if (rdT >= 15) {
-    rdT = 0;
-    document.getElementById('rad').textContent = 'Рация: ' + PH[Math.floor(Math.random() * PH.length)];
-  }
+  if (rdT >= 15) { rdT = 0; document.getElementById('rad').textContent = 'Рация: ' + PH.at(Math.floor(Math.random() * PH.length)); }
   if (hlCd > 0) hlCd = Math.max(0, hlCd - dt);
   if (pl.switchCd > 0) pl.switchCd = Math.max(0, pl.switchCd - dt);
   if (pl.manualMgCd > 0) pl.manualMgCd = Math.max(0, pl.manualMgCd - dt);
 
-  if (!rf) {
-    spT += dt;
-    if (spT >= (cf.df === '4' ? 1 : 10)) {
-      spT = 0;
-      spW();
-    }
-  }
-
+  if (!rf) { spT += dt; if (spT >= (cf.df === '4' ? 1 : 10)) { spT = 0; spW(); } }
   if (pl.rc > 0) pl.rc = Math.max(0, pl.rc - dt);
   if (pl.tt > 0) pl.tt = Math.max(0, pl.tt - dt);
-  if (pl.mt > 0) {
-    pl.mt -= dt; pl.mc -= dt;
-    if (pl.mc <= 0) { pl.mc = 0.01; aBl(pl.x, pl.y, pl.ta, 'p', 'm', 1, false); }
-  }
-
+  if (pl.mt > 0) { pl.mt -= dt; pl.mc -= dt; if (pl.mc <= 0) { pl.mc = 0.01; aBl(pl.x, pl.y, pl.ta, 'p', 'm', 1, false); } }
   if (pl.mgMode && ks.Space) fPl();
 
   if (cf.dev === 'pc') {
@@ -788,8 +688,7 @@ function upd(dt) {
       if (ks.KeyW || ks.ArrowUp) m++;
       if (ks.KeyS || ks.ArrowDown) m--;
       if (m !== 0) {
-        var nx = pl.x + Math.cos(pl.a) * pl.sp * m * dt;
-        var ny = pl.y + Math.sin(pl.a) * pl.sp * m * dt;
+        var nx = pl.x + Math.cos(pl.a) * pl.sp * m * dt, ny = pl.y + Math.sin(pl.a) * pl.sp * m * dt;
         if (!hOb(nx, pl.y, 22)) pl.x = nx;
         if (!hOb(pl.x, ny, 22)) pl.y = ny;
       }
@@ -797,103 +696,68 @@ function upd(dt) {
   } else if (jy.a && (Math.abs(jy.dx) > 0.1 || Math.abs(jy.dy) > 0.1)) {
     pl.a = Math.atan2(jy.dy, jy.dx);
     if (pl.tt <= 0) {
-      var nx2 = pl.x + Math.cos(pl.a) * pl.sp * dt;
-      var ny2 = pl.y + Math.sin(pl.a) * pl.sp * dt;
+      var nx2 = pl.x + Math.cos(pl.a) * pl.sp * dt, ny2 = pl.y + Math.sin(pl.a) * pl.sp * dt;
       if (!hOb(nx2, pl.y, 22)) pl.x = nx2;
       if (!hOb(pl.x, ny2, 22)) pl.y = ny2;
     }
   }
 
   if (cf.dev === 'pc' && pl && cv) {
-    var mx = isFinite(ms.x) ? ms.x : cv.width / 2;
-    var my = isFinite(ms.y) ? ms.y : cv.height / 2;
+    var mx = isFinite(ms.x) ? ms.x : cv.width / 2, my = isFinite(ms.y) ? ms.y : cv.height / 2;
     pl.ta = Math.atan2(my - cv.height / 2, mx - cv.width / 2);
-  } else {
-    pl.ta = pl.a;
-  }
+  } else pl.ta = pl.a;
 
   for (var i = 0; i < al.length; i++) {
-    var a = al[i];
+    var a = al.at(i);
     if (en.length > 0) {
-      var e = en[0];
-      var g = Math.atan2(e.y - a.y, e.x - a.x);
+      var e = en.at(0), g = Math.atan2(e.y - a.y, e.x - a.x);
       a.a = g; a.ta = g;
       if (Math.hypot(e.x - a.x, e.y - a.y) > 220) {
-        var nx3 = a.x + Math.cos(g) * 160 * dt;
-        var ny3 = a.y + Math.sin(g) * 160 * dt;
+        var nx3 = a.x + Math.cos(g) * 160 * dt, ny3 = a.y + Math.sin(g) * 160 * dt;
         if (!hOb(nx3, a.y, 20)) a.x = nx3;
         if (!hOb(a.x, ny3, 20)) a.y = ny3;
       }
-      a.rl -= dt;
-      if (a.rl <= 0) { a.rl = 1.6; aBl(a.x, a.y, a.ta, 'p', 's', 50, false); }
+      a.rl -= dt; if (a.rl <= 0) { a.rl = 1.6; aBl(a.x, a.y, a.ta, 'p', 's', 50, false); }
     }
   }
 
   for (var i = en.length - 1; i >= 0; i--) {
-    var e = en[i];
+    var e = en.at(i);
     if (e.ft > 0) {
       e.ft -= dt; e.fk += dt;
-      if (e.fk >= 2) {
-        e.fk = 0; e.hp -= e.mh * 0.25;
-        aTx(e.x, e.y - 25, 'ПОЖАР!', '#ff7b72');
-        if (e.hp <= 0) { klE(i); continue; }
-      }
+      if (e.fk >= 2) { e.fk = 0; e.hp -= e.mh * 0.25; aTx(e.x, e.y - 25, 'ПОЖАР!', '#ff7b72'); if (e.hp <= 0) { klE(i); continue; } }
     }
     if (e.tt > 0) e.tt = Math.max(0, e.tt - dt);
-    if (e.mt > 0) {
-      e.mt -= dt; e.mc -= dt;
-      if (e.mc <= 0) { e.mc = 0.03; aBl(e.x, e.y, e.ta, 'e', 'm', 0.1, false); }
-    }
-    var d = Math.hypot(pl.x - e.x, pl.y - e.y);
-    var g = Math.atan2(pl.y - e.y, pl.x - e.x);
-    e.ta = g;
-    e.a = g;
+    if (e.mt > 0) { e.mt -= dt; e.mc -= dt; if (e.mc <= 0) { e.mc = 0.03; aBl(e.x, e.y, e.ta, 'e', 'm', 0.1, false); } }
+    var d = Math.hypot(pl.x - e.x, pl.y - e.y), g = Math.atan2(pl.y - e.y, pl.x - e.x);
+    e.ta = g; e.a = g;
     if (e.tt <= 0 && d > 250) {
-      var nx4 = e.x + Math.cos(g) * e.sp * dt;
-      var ny4 = e.y + Math.sin(g) * e.sp * dt;
+      var nx4 = e.x + Math.cos(g) * e.sp * dt, ny4 = e.y + Math.sin(g) * e.sp * dt;
       if (!hOb(nx4, e.y, 22)) e.x = nx4;
       if (!hOb(e.x, ny4, 22)) e.y = ny4;
     }
-    e.rl -= dt;
-    if (e.rl <= 0 && d < 720) { e.rl = 2.8; aBl(e.x, e.y, e.ta, 'e', 's', 1, false); }
+    e.rl -= dt; if (e.rl <= 0 && d < 720) { e.rl = 2.8; aBl(e.x, e.y, e.ta, 'e', 's', 1, false); }
   }
 
   for (var i = bl.length - 1; i >= 0; i--) {
-    var b = bl[i];
+    var b = bl.at(i);
     b.x += b.vx * dt; b.y += b.vy * dt; b.l -= dt;
-    if (b.l <= 0 || hOb(b.x, b.y, 3)) {
-      if (b.kv2) kv2Splash(b.x, b.y, null);
-      bl.splice(i, 1);
-      continue;
-    }
+    if (b.l <= 0 || hOb(b.x, b.y, 3)) { if (b.kv2) kv2Splash(b.x, b.y, null); bl.splice(i, 1); continue; }
     if (b.o === 'p') {
       for (var j = en.length - 1; j >= 0; j--) {
-        var e = en[j];
-        var z = zn(e, b.x, b.y);
+        var e = en.at(j), z = zn(e, b.x, b.y);
         if (!z) continue;
         bl.splice(i, 1);
-        if (b.kv2) {
-          e.hp = 0;
-          ud.st.a++;
-          aTx(e.x, e.y - 35, '100% ВЗРЫВ БК!', '#ff7b72');
-          kv2Splash(b.x, b.y, e);
-        } else if (b.k === 'm') {
-          e.hp -= b.d;
-        } else if (z === 'trk') {
-          e.th++;
-          if (e.th >= 2) { e.tt = 2; e.th = 0; aTx(e.x, e.y - 20, 'ГУСЕНИЦА!', '#f0b90b'); }
-        } else {
+        if (b.kv2) { e.hp = 0; ud.st.a++; aTx(e.x, e.y - 35, '100% ВЗРЫВ БК!', '#ff7b72'); kv2Splash(b.x, b.y, e); }
+        else if (b.k === 'm') e.hp -= b.d;
+        else if (z === 'trk') { e.th++; if (e.th >= 2) { e.tt = 2; e.th = 0; aTx(e.x, e.y - 20, 'ГУСЕНИЦА!', '#f0b90b'); } }
+        else {
           e.th = 0;
           if (z === 'tur') { e.mt = 1; aTx(e.x, e.y - 28, 'ПУЛЕМЁТ!', '#58a6ff'); }
-          if (Math.random() < 0.1) {
-            e.hp = 0; ud.st.a++;
-            aTx(e.x, e.y - 35, 'БОЕУКЛАДКА!', '#ff7b72');
-          } else {
+          if (Math.random() < 0.1) { e.hp = 0; ud.st.a++; aTx(e.x, e.y - 35, 'БОЕУКЛАДКА!', '#ff7b72'); }
+          else {
             e.hp -= b.d;
-            if (e.hp > 0 && e.ft <= 0 && Math.random() < 0.25) {
-              e.ft = 6; e.fk = 0; ud.st.f++;
-              aTx(e.x, e.y - 30, 'ПОДЖОГ!', '#ffa657');
-            }
+            if (e.hp > 0 && e.ft <= 0 && Math.random() < 0.25) { e.ft = 6; e.fk = 0; ud.st.f++; aTx(e.x, e.y - 30, 'ПОДЖОГ!', '#ffa657'); }
           }
         }
         if (e.hp <= 0) klE(j);
@@ -904,27 +768,17 @@ function upd(dt) {
       if (z) {
         bl.splice(i, 1);
         if (b.k === 'm') pl.hp -= b.d;
-        else if (z === 'trk') {
-          pl.th++;
-          if (pl.th >= 2) { pl.tt = pl.tf; pl.th = 0; ud.st.t++; sv(); aTx(pl.x, pl.y - 25, 'ГУСЕНИЦА СБИТА!', '#f85149'); }
-        } else {
-          pl.th = 0;
-          if (z === 'tur') { pl.mt = 1; aTx(pl.x, pl.y - 30, 'ПУЛЕМЁТ АКТИВЕН!', '#f0b90b'); }
-          pl.hp -= b.d;
-        }
-        if (pl.hp <= 0) {
-          run = 0; ud.st.d++; sv();
-          document.getElementById('eT').textContent = 'УНИЧТОЖЕН';
-          document.getElementById('eD').textContent = 'Убито: ' + sk;
-          shM('mEnd'); return;
-        }
+        else if (z === 'trk') { pl.th++; if (pl.th >= 2) { pl.tt = pl.tf; pl.th = 0; ud.st.t++; sv(); aTx(pl.x, pl.y - 25, 'ГУСЕНИЦА СБИТА!', '#f85149'); } }
+        else { pl.th = 0; if (z === 'tur') { pl.mt = 1; aTx(pl.x, pl.y - 30, 'ПУЛЕМЁТ АКТИВЕН!', '#f0b90b'); } pl.hp -= b.d; }
+        if (pl.hp <= 0) { run = 0; ud.st.d++; sv(); document.getElementById('eT').textContent = 'УНИЧТОЖЕН'; document.getElementById('eD').textContent = 'Убито: ' + sk; shM('mEnd'); return; }
       }
     }
   }
 
   for (var i = tx.length - 1; i >= 0; i--) {
-    tx[i].y -= 30 * dt; tx[i].l -= dt;
-    if (tx[i].l <= 0) tx.splice(i, 1);
+    var ti = tx.at(i);
+    ti.y -= 30 * dt; ti.l -= dt;
+    if (ti.l <= 0) tx.splice(i, 1);
   }
 
   document.getElementById('hArm').textContent = Math.max(0, Math.ceil(pl.hp * 10) / 10) + '/' + pl.mh;
@@ -940,9 +794,7 @@ function upd(dt) {
     var swBtn = document.getElementById('bSwitchWpn');
     swBtn.disabled = pl.switchCd > 0;
     swBtn.textContent = pl.switchCd > 0 ? 'Смена (' + Math.ceil(pl.switchCd) + 'с)' : (pl.mgMode ? 'На пушку [Q]' : 'На пулемёт [Q]');
-  } else {
-    document.getElementById('hWeaponMode').textContent = '';
-  }
+  } else document.getElementById('hWeaponMode').textContent = '';
 
   var domEl = document.getElementById('hDomInfo');
   if (cf.md === 'dom') {
@@ -955,147 +807,37 @@ function upd(dt) {
     domEl.textContent = '';
     document.getElementById('hTim').textContent = 'Бесконечный | Врагов: ' + en.length;
   }
-
   document.getElementById('bHeal').disabled = hlCd > 0;
 }
 
 function klE(i) {
-  aTx(en[i].x, en[i].y, 'УБИТ!', '#3fb950');
+  var deadE = en.at(i);
+  aTx(deadE.x, deadE.y, 'УБИТ!', '#3fb950');
   en.splice(i, 1); sk++; ud.st.k++;
-  if (pl && pl.kind === 'is1') {
-    ud.st.is1k = (ud.st.is1k || 0) + 1;
-  }
+  if (pl && pl.kind === 'is1') ud.st.is1k = (ud.st.is1k || 0) + 1;
   sv();
 }
 
 function drw() {
-  var x = pl.x - cv.width / 2;
-  var y = pl.y - cv.height / 2;
+  var x = pl.x - cv.width / 2, y = pl.y - cv.height / 2;
   cx.fillStyle = cf.mp === 'city' ? '#33363b' : (cf.mp === 'desert' ? '#7c6544' : '#2b3a24');
   cx.fillRect(0, 0, cv.width, cv.height);
-  cx.save();
-  cx.translate(-x, -y);
-  cx.strokeStyle = '#da3633';
-  cx.lineWidth = 6;
-  cx.strokeRect(0, 0, W, H);
+  cx.save(); cx.translate(-x, -y);
+  cx.strokeStyle = '#da3633'; cx.lineWidth = 6; cx.strokeRect(0, 0, W, H);
 
   for (var i = 0; i < caps.length; i++) {
-    var cp = caps[i];
-    cx.beginPath();
-    cx.arc(cp.x, cp.y, cp.r, 0, Math.PI * 2);
+    var cp = caps.at(i);
+    cx.beginPath(); cx.arc(cp.x, cp.y, cp.r, 0, Math.PI * 2);
     cx.fillStyle = cp.captured ? 'rgba(218, 54, 51, 0.18)' : 'rgba(255, 255, 255, 0.08)';
-    cx.fill();
-    cx.lineWidth = 3;
-    cx.strokeStyle = cp.captured ? '#da3633' : '#f0b90b';
-    cx.stroke();
-
-    cx.fillStyle = '#e6edf3';
-    cx.fillRect(cp.x - 2, cp.y - 45, 4, 45);
-    if (cp.captured) {
-      cx.fillStyle = '#da3633';
-    cx.fillRect(cp.x + 2, cp.y - 45, 32, 20);
-    } else if (cp.prog > 0) {
-          } else if (cp.prog > 0) {
-      cx.fillStyle = '#f0b90b';
-      cx.font = 'bold 14px Arial';
-      cx.textAlign = 'center';
-      cx.fillText('Захват: ' + Math.floor(cp.prog * 10) + '%', cp.x, cp.y - 52);
-    }
-    cx.fillStyle = '#fff';
-    cx.font = 'bold 16px Arial';
-    cx.textAlign = 'center';
-    cx.fillText('Точка ' + cp.name, cp.x, cp.y + 18);
+    cx.fill(); cx.lineWidth = 3; cx.strokeStyle = cp.captured ? '#da3633' : '#f0b90b'; cx.stroke();
+    cx.fillStyle = '#e6edf3'; cx.fillRect(cp.x - 2, cp.y - 45, 4, 45);
+    if (cp.captured) { cx.fillStyle = '#da3633'; cx.fillRect(cp.x + 2, cp.y - 45, 32, 20); }
+    else if (cp.prog > 0) { cx.fillStyle = '#f0b90b'; cx.font = 'bold 14px Arial'; cx.textAlign = 'center'; cx.fillText('Захват: ' + Math.floor(cp.prog * 10) + '%', cp.x, cp.y - 52); }
+    cx.fillStyle = '#fff'; cx.font = 'bold 16px Arial'; cx.textAlign = 'center'; cx.fillText('Точка ' + cp.name, cp.x, cp.y + 18);
   }
 
-  for (var i = 0; i < ob.length; i++) {
-    var o = ob[i];
-    cx.fillStyle = '#4a5248';
-    cx.fillRect(o.x, o.y, o.w, o.h);
-  }
-  for (var i = 0; i < al.length; i++) dTk(al[i], '#2f6f9f', 'Союзник', 0, 'none');
-  for (var i = 0; i < en.length; i++) dTk(en[i], cf.fc === 'nato' ? '#8c6d46' : '#585c61', en[i].nm, 1, 'none');
-  dTk(pl, pl.c, TKS[cf.tk].n, 0, pl.camo);
-
-  for (var i = 0; i < bl.length; i++) {
-    var b = bl[i];
-    cx.beginPath();
-    cx.fillStyle = b.kv2 ? '#ff7b72' : (b.k === 'm' ? '#f0b90b' : '#fff');
-    cx.arc(b.x, b.y, b.kv2 ? 8 : (b.k === 'm' ? 2.5 : 5), 0, Math.PI * 2);
-    cx.fill();
-  }
-
-  cx.font = 'bold 14px Arial';
-  cx.textAlign = 'center';
-  for (var i = 0; i < tx.length; i++) {
-    cx.fillStyle = tx[i].c;
-    cx.fillText(tx[i].t, tx[i].x, tx[i].y);
-  }
-  cx.restore();
-}
-
-function dTk(t, c, l, b, camoId) {
-  cx.save();
-  cx.translate(t.x, t.y);
-  if (b) {
-    cx.fillStyle = '#111';
-    cx.fillRect(-25, -34, 50, 6);
-    cx.fillStyle = t.ft > 0 ? '#ffa657' : '#da3633';
-    cx.fillRect(-25, -34, 50 * Math.max(0, t.hp / t.mh), 6);
-  }
-  cx.fillStyle = '#fff';
-  cx.font = '11px Arial';
-  cx.textAlign = 'center';
-  cx.fillText(l, 0, -38);
-  cx.rotate(t.a);
-  var th = (t.h * 0.36) / 1.5;
-  cx.fillStyle = t.tt > 0 ? '#da3633' : '#1b1f23';
-  cx.fillRect(-t.w / 2, -t.h / 2, t.w, th);
-  cx.fillRect(-t.w / 2, t.h / 2 - th, t.w, th);
-
-  var hullX = -t.w / 2 + 2;
-  var hullY = -t.h / 2 + th;
-  var hullW = t.w - 4;
-  var hullH = t.h - th * 2;
-
-  cx.fillStyle = c;
-  cx.fillRect(hullX, hullY, hullW, hullH);
-
-  if (camoId && camoId !== 'none') {
-    if (camoId === 'forest') {
-      cx.fillStyle = '#1d3315';
-      cx.fillRect(hullX + 6, hullY, 8, hullH);
-      cx.fillRect(hullX + 24, hullY, 9, hullH);
-      cx.fillRect(hullX + 40, hullY, 6, hullH);
-    } else if (camoId === 'winter') {
-      cx.fillStyle = '#e6edf3';
-      cx.fillRect(hullX + 4, hullY + 3, 12, 8);
-      cx.fillRect(hullX + 22, hullY + hullH - 11, 14, 8);
-      cx.fillRect(hullX + 36, hullY + 4, 10, 9);
-    } else if (camoId === 'desert') {
-      cx.fillStyle = '#c9a66b';
-      cx.beginPath(); cx.arc(hullX + 14, hullY + 9, 6, 0, Math.PI * 2); cx.fill();
-      cx.beginPath(); cx.arc(hullX + 35, hullY + hullH - 8, 7, 0, Math.PI * 2); cx.fill();
-    } else if (camoId === 'tiger') {
-      cx.fillStyle = '#f0883e';
-      cx.fillRect(hullX + 5, hullY + 2, 6, hullH - 4);
-      cx.fillRect(hullX + 18, hullY + 2, 6, hullH - 4);
-      cx.fillRect(hullX + 31, hullY + 2, 6, hullH - 4);
-      cx.fillRect(hullX + 43, hullY + 2, 5, hullH - 4);
-    }
-  }
-
-  cx.rotate(t.ta - t.a);
-  cx.fillStyle = '#1f2428';
-  cx.fillRect(0, -3.5, 34, 7);
-  cx.beginPath();
-  cx.fillStyle = c;
-  cx.arc(0, 0, 13, 0, Math.PI * 2);
-  cx.fill();
-  cx.restore();
-}
-}
-loadSavedSession();
-updM();
+  for (var i = 0; i < ob.length; i++) { var o = ob.at(i); cx.fillStyle = '#4a5248'; cx.fillRect(o.x, o.y, o.w, o.h); }
+  for (var i = 0; i < al.length; i++) dTk(al.at(i), '#2f6f9f', 'Союзник', 0, 'none');
 </script>
 </body>
 </html>
