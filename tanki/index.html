@@ -422,7 +422,61 @@ function opShop() { sTk(cf.tk); shM('mShop'); }
 function sTk(t) { sT = t; rShop(); }
 function buyTank(tk, cost) { if (pts() < cost || ud.unlocked[tk]) return; ud.unlocked[tk] = true; ud.sp += cost; sv(); rShop(); }
 function buyOrEquipCamo(id, cost) {
-```javascript
+  if (ud.camos[id]) { ud.activeCamo = id; sv(); rShop(); return; }
+  if (pts() < cost) return;
+  ud.camos[id] = true; ud.activeCamo = id; ud.sp += cost; sv(); rShop();
+}
+
+function rShop() {
+  var p = pts();
+  document.getElementById('sP').textContent = p;
+
+  var boxU = document.getElementById('sUnlockBox');
+  boxU.innerHTML = '';
+  boxU.appendChild(makeRow('<b>Танк БТ-5</b> (9 ХП, заряд в 1.2x быстрее Т-34)', ud.unlocked.bt5 ? 'Куплено' : 'Купить (7)', p < 7, function() { buyTank('bt5', 7); }, ud.unlocked.bt5 ? '#3fb950' : null));
+  boxU.appendChild(makeRow('<b>Танк КВ-2</b> (100% подрыв БК + фугас 3м)', ud.unlocked.kv2 ? 'Куплено' : 'Купить (15)', p < 15, function() { buyTank('kv2', 15); }, ud.unlocked.kv2 ? '#3fb950' : null));
+
+  var boxC = document.getElementById('sCamoBox');
+  boxC.innerHTML = '';
+  for (var i = 0; i < CAMOS.length; i++) {
+    (function(cm) {
+      var owned = ud.camos[cm.id];
+      var eq = ud.activeCamo === cm.id;
+      boxC.appendChild(makeRow('<b>' + cm.name + '</b>', eq ? 'Надето' : (owned ? 'Надеть' : 'Купить (1)'), !owned && p < cm.cost, function() { buyOrEquipCamo(cm.id, owned ? 0 : cm.cost); }, eq ? '#3fb950' : null));
+    })(CAMOS[i]);
+  }
+
+  var u = ud.up[sT];
+  var boxB = document.getElementById('sB');
+  boxB.innerHTML = '<div style="font-size:12px;color:#8b949e;margin-bottom:4px">Улучшения для: <b>' + TKS[sT].n + '</b></div>';
+  boxB.appendChild(makeRow('<b>+1 Броня (' + u.a + '/5)</b>', 'Купить (1)', p < 1 || u.a >= 5, function() { buy('a'); }, null));
+  boxB.appendChild(makeRow('<b>Гусеница x2 (' + u.t + '/1)</b>', 'Купить (1)', p < 1 || u.t >= 1, function() { buy('t'); }, null));
+  boxB.appendChild(makeRow('<b>Перезарядка x1.5 (' + u.r + '/1)</b>', 'Купить (1)', p < 1 || u.r >= 1, function() { buy('r'); }, null));
+}
+
+function buy(k) {
+  if (pts() < 1) return;
+  var u = ud.up[sT];
+  if (k === 'a' && u.a < 5) { u.a++; ud.sp++; }
+  if (k === 't' && u.t < 1) { u.t++; ud.sp++; }
+  if (k === 'r' && u.r < 1) { u.r++; ud.sp++; }
+  sv(); rShop();
+}
+
+function opAch() {
+  var boxA = document.getElementById('aB');
+  boxA.innerHTML = '';
+  for (var i = 0; i < AC.length; i++) {
+    var a = AC[i];
+    var c = ud.st[a.s] || 0;
+    var row = makeRow('<b>' + a.t + '</b> - ' + a.d, Math.min(c, a.g) + '/' + a.g, true, null, c >= a.g ? '#3fb950' : '#8b949e');
+    if (c >= a.g) row.classList.add('done');
+    boxA.appendChild(row);
+  }
+  shM('mAch');
+}
+
+
 var cv = document.getElementById('cvs');
 var cx = cv.getContext('2d');
 function rs() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
