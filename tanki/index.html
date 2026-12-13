@@ -576,7 +576,6 @@ function go() {
   document.getElementById('rad').classList.remove('hid');
   document.getElementById('hTk').textContent = t.n;
   document.getElementById('mob').classList.toggle('hid', cf.dev !== 'mob');
-
   document.getElementById('bSwitchWpn').classList.toggle('hid', !pl.hasSwitchMg);
   document.getElementById('bMobWpn').classList.toggle('hid', !pl.hasSwitchMg);
 
@@ -585,6 +584,7 @@ function go() {
   lT = performance.now();
   requestAnimationFrame(lp);
 }
+
 function exMenu() {
   run = 0;
   sv();
