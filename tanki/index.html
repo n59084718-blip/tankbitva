@@ -207,16 +207,16 @@ input { width: 100%; padding: 8px; margin: 4px 0 8px; border-radius: 6px; border
 </div>
 <script>
 var TKS = {
-  t34:   { n: 'Т-34',    hp: 7,  sp: 225, tr: 3.4, rl: 2.0,     st: 3, c: '#4c7c34', bounce: 0 },
-  t3485: { n: 'Т-34-85', hp: 10, sp: 170, tr: 2.6, rl: 3.0,     st: 2, c: '#3e6b2c', bounce: 0 },
-  t90:   { n: 'Т-90',    hp: 15, sp: 115, tr: 1.7, rl: 4.0,     st: 1, c: '#2f5224', bounce: 0 },
-  bt5:   { n: 'БТ-5',    hp: 9,  sp: 245, tr: 3.6, rl: 2.0/1.2, st: 3, c: '#5a8f3d', bounce: 0 },
-  kv2:   { n: 'КВ-2',    hp: 15, sp: 115, tr: 1.7, rl: 7.0,     st: 1, c: '#334d26', bounce: 0 },
-  is1:   { n: 'ИС-1',    hp: 12, sp: 115, tr: 1.7, rl: 5.0,     st: 3, c: '#3b5c2b', bounce: 0,    hasSwitchMg: true },
-  is2:   { n: 'ИС-2',    hp: 14, sp: 95,  tr: 1.5, rl: 5.0,     st: 3, c: '#2d4721', bounce: 0,    hasSwitchMg: true },
-  is3:   { n: 'ИС-3',    hp: 16, sp: 95,  tr: 1.5, rl: 5.0,     st: 3, c: '#263d1b', bounce: 0.25, hasSwitchMg: true },
-  is4:   { n: 'ИС-4',    hp: 16, sp: 142.5, tr: 2.25, rl: 5.0,  st: 3, c: '#1f3316', bounce: 0.10, hasSwitchMg: true },
-  is5:   { n: 'ИС-5',    hp: 17, sp: 95,  tr: 1.5, rl: 5.0,     st: 3, c: '#192911', bounce: 0.40, hasSwitchMg: true }
+  t34:   { n: 'Т-34',    hp: 7,  sp: 225,   tr: 3.4,  rl: 2.0,     st: 3, c: '#4c7c34', bounce: 0 },
+  t3485: { n: 'Т-34-85', hp: 10, sp: 170,   tr: 2.6,  rl: 3.0,     st: 2, c: '#3e6b2c', bounce: 0 },
+  t90:   { n: 'Т-90',    hp: 15, sp: 115,   tr: 1.7,  rl: 4.0,     st: 1, c: '#2f5224', bounce: 0 },
+  bt5:   { n: 'БТ-5',    hp: 9,  sp: 245,   tr: 3.6,  rl: 2.0/1.2, st: 3, c: '#5a8f3d', bounce: 0 },
+  kv2:   { n: 'КВ-2',    hp: 15, sp: 115,   tr: 1.7,  rl: 7.0,     st: 1, c: '#334d26', bounce: 0 },
+  is1:   { n: 'ИС-1',    hp: 12, sp: 115,   tr: 1.7,  rl: 5.0,     st: 3, c: '#3b5c2b', bounce: 0,    hasSwitchMg: true },
+  is2:   { n: 'ИС-2',    hp: 14, sp: 95,    tr: 1.5,  rl: 5.0,     st: 3, c: '#2d4721', bounce: 0,    hasSwitchMg: true },
+  is3:   { n: 'ИС-3',    hp: 16, sp: 95,    tr: 1.5,  rl: 5.0,     st: 3, c: '#263d1b', bounce: 0.25, hasSwitchMg: true },
+  is4:   { n: 'ИС-4',    hp: 16, sp: 142.5, tr: 2.25, rl: 5.0,     st: 3, c: '#1f3316', bounce: 0.10, hasSwitchMg: true },
+  is5:   { n: 'ИС-5',    hp: 17, sp: 95,    tr: 1.5,  rl: 5.0,     st: 3, c: '#192911', bounce: 0.40, hasSwitchMg: true }
 };
 
 var ALL_TK_KEYS = ['t34', 't3485', 't90', 'bt5', 'kv2', 'is1', 'is2', 'is3', 'is4', 'is5'];
@@ -375,7 +375,6 @@ function pkTank(tk, el) {
 
 function shM(id) { document.getElementById(id).classList.remove('hid'); }
 function clM(id) { document.getElementById(id).classList.add('hid'); }
-
 function makeRow(title, btnText, disabled, onClickFn, badgeColor) {
   var row = document.createElement('div');
   row.className = 'ri';
@@ -421,8 +420,125 @@ function renderTree() {
     return;
   }
 
-  // ИС-1
-```javascript
+  box.appendChild(makeRow('<b>1. Тяжёлый танк ИС-1</b> (12 ХП, 5с — 1/3 ХП, пулемёт [Q])', ud.unlocked.is1 ? 'Получен' : 'Получить бесплатно', false, claimIs1, ud.unlocked.is1 ? '#3fb950' : null));
+  if (ud.unlocked.is1) {
+    addHist(box, '<b>Историческая справка (ИС-1):</b> ИС-1 (он же ИС-85 или Объект 237) — первый серийный тяжёлый танк семейства «Иосиф Сталин», принятый на вооружение 4 сентября 1943 года. Создавался для борьбы с тяжёлыми немецкими танками «Тигр» и «Пантера».');
+    var kIs1 = ud.st.is1k || 0;
+    var r2 = makeRow('<b>2. Тяжёлый танк ИС-2</b> (14 ХП, 5с — 1/3 ХП, пулемёт [Q])<br><small>Условие: убить 150 врагов на ИС-1 (' + Math.min(kIs1, 150) + ' / 150)</small>', ud.unlocked.is2 ? 'Получен' : 'Открыть ИС-2', kIs1 < 150, claimIs2, ud.unlocked.is2 ? '#3fb950' : null);
+    r2.style.marginTop = '10px';
+    box.appendChild(r2);
+  }
+
+  if (ud.unlocked.is2) {
+    addHist(box, '<b>Историческая справка (ИС-2):</b> ИС-2 (Объект 240) — советский тяжёлый танк периода Великой Отечественной войны, принятый на вооружение 31 октября 1943 года. Оснащённый мощнейшей 122-мм пушкой Д-25Т, он стал самым сильным серийным тяжёлым танком СССР.');
+    var wIs2 = ud.st.is2dom || 0;
+    var r3 = makeRow('<b>3. Тяжёлый танк ИС-3</b> (16 ХП, шанс 25% непробития, пулемёт [Q])<br><small>Условие: 5 раз пройти Режим превосходства за ИС-2 (' + Math.min(wIs2, 5) + ' / 5)</small>', ud.unlocked.is3 ? 'Получен' : 'Открыть ИС-3', wIs2 < 5, claimIs3, ud.unlocked.is3 ? '#3fb950' : null);
+    r3.style.marginTop = '10px';
+    box.appendChild(r3);
+  }
+
+  if (ud.unlocked.is3) {
+    addHist(box, '<b>Историческая справка (ИС-3):</b> ИС-3 (Объект 703) — советский тяжёлый танк разработки конца Великой Отечественной войны, запущенный в серийное производство в мае 1945 года. Прославился уникальной броневой защитой «щучий нос» и приплюснутой литой башней.');
+    var bIs3 = ud.st.is3battles || 0;
+    var r4 = makeRow('<b>4. Тяжёлый танк ИС-4</b> (16 ХП, в 1.5x быстрее ИС-3, шанс 10% непробития)<br><small>Условие: сыграть 20 боёв на ИС-3 (' + Math.min(bIs3, 20) + ' / 20)</small>', ud.unlocked.is4 ? 'Получен' : 'Открыть ИС-4', bIs3 < 20, claimIs4, ud.unlocked.is4 ? '#3fb950' : null);
+    r4.style.marginTop = '10px';
+    box.appendChild(r4);
+  }
+
+  if (ud.unlocked.is4) {
+    addHist(box, '<b>Историческая справка (ИС-4):</b> ИС-4 (Объект 701) — советский тяжёлый танк послевоенного поколения, принятый на вооружение в 1946 году. Отличался рекордной для своего времени толщиной бронирования корпуса и мощным 750-сильным двигателем.');
+    var maxed = isIs1to4Maxed();
+    var r5 = makeRow('<b>5. Тяжёлый танк ИС-5</b> (17 ХП, шанс 40% непробития, пулемёт [Q])<br><small>Условие: полностью прокачать все улучшения на ИС-1, ИС-2, ИС-3 и ИС-4 (' + (maxed ? 'Готово' : 'Не все прокачаны') + ')</small>', ud.unlocked.is5 ? 'Получен' : 'Открыть ИС-5', !maxed, claimIs5, ud.unlocked.is5 ? '#3fb950' : null);
+    r5.style.marginTop = '10px';
+    box.appendChild(r5);
+  }
+
+  if (ud.unlocked.is5) {
+    addHist(box, '<b>Историческая справка (ИС-5):</b> ИС-5 (Объект 730) — опытный советский тяжёлый танк конца 1940-х годов, ставший прямым прототипом легендарного Т-10. Сочетал в себе рациональные углы наклона брони «щучьего носа» с усиленной защитой и улучшенной подвижностью.');
+  }
+}
+
+function opProf() {
+  document.getElementById('pN').textContent = usr || 'Гость';
+  var s = ud.st;
+  document.getElementById('pB').innerHTML =
+    'Уничтожено врагов всего: <b>' + s.k + '</b><br>' +
+    'Убито на ИС-1: <b>' + (s.is1k || 0) + ' / 150</b><br>' +
+    'Побед Превосходства на ИС-2: <b>' + (s.is2dom || 0) + ' / 5</b><br>' +
+    'Боёв сыграно на ИС-3: <b>' + (s.is3battles || 0) + ' / 20</b><br>' +
+    'Сбито гусениц: <b>' + s.t + '</b> | Смертей: <b>' + s.d + '</b><br>' +
+    'Ремонтов: <b>' + s.r + '</b> | Боеукладок: <b>' + s.a + '</b> | Поджогов: <b>' + s.f + '</b>';
+  shM('mProf');
+}
+
+var sT = 't34';
+function opShop() { sTk(cf.tk); shM('mShop'); }
+function sTk(t) { sT = t; rShop(); }
+function buyTank(tk, cost) { if (pts() < cost || ud.unlocked[tk]) return; ud.unlocked[tk] = true; ud.sp += cost; sv(); rShop(); }
+function buyRam() { if (pts() < 30 || ud.ramOwned) return; ud.ramOwned = true; ud.ramTank = sT; ud.sp += 30; sv(); rShop(); }
+function equipRamToSelected() { if (!ud.ramOwned) return; ud.ramTank = sT; sv(); rShop(); }
+
+function buyOrEquipCamo(id, cost) {
+  if (ud.camos[id]) { ud.activeCamo = id; sv(); rShop(); return; }
+  if (pts() < cost) return;
+  ud.camos[id] = true; ud.activeCamo = id; ud.sp += cost; sv(); rShop();
+}
+
+function rShop() {
+  var p = pts();
+  document.getElementById('sP').textContent = p;
+
+  var boxU = document.getElementById('sUnlockBox');
+  boxU.innerHTML = '';
+  boxU.appendChild(makeRow('<b>Танк БТ-5</b> (9 ХП, заряд в 1.2x быстрее Т-34)', ud.unlocked.bt5 ? 'Куплено' : 'Купить (7)', p < 7, function() { buyTank('bt5', 7); }, ud.unlocked.bt5 ? '#3fb950' : null));
+  boxU.appendChild(makeRow('<b>Танк КВ-2</b> (100% подрыв БК + фугас 3м)', ud.unlocked.kv2 ? 'Куплено' : 'Купить (15)', p < 15, function() { buyTank('kv2', 15); }, ud.unlocked.kv2 ? '#3fb950' : null));
+
+  if (!ud.ramOwned) {
+    boxU.appendChild(makeRow('<b>Боевой Таран</b> (спереди танка: сносит 50% ХП врага при касании, КД 5с)', 'Купить (30)', p < 30, buyRam, null));
+  } else {
+    var eqHere = (ud.ramTank === sT);
+    boxU.appendChild(makeRow('<b>Боевой Таран</b> (сейчас стоит на: <b>' + (TKS[ud.ramTank] ? TKS[ud.ramTank].n : 'Нет') + '</b>)', eqHere ? 'Надето на ' + TKS[sT].n : 'Поставить на ' + TKS[sT].n, false, equipRamToSelected, eqHere ? '#3fb950' : null));
+  }
+
+  var boxC = document.getElementById('sCamoBox');
+  boxC.innerHTML = '';
+  for (var i = 0; i < CAMOS.length; i++) {
+    (function(cm) {
+      var owned = ud.camos[cm.id];
+      var eq = ud.activeCamo === cm.id;
+      boxC.appendChild(makeRow('<b>' + cm.name + '</b>', eq ? 'Надето' : (owned ? 'Надеть' : 'Купить (1)'), !owned && p < cm.cost, function() { buyOrEquipCamo(cm.id, owned ? 0 : cm.cost); }, eq ? '#3fb950' : null));
+    })(CAMOS[i]);
+  }
+
+  var u = ud.up[sT];
+  var boxB = document.getElementById('sB');
+  boxB.innerHTML = '<div style="font-size:12px;color:#8b949e;margin-bottom:4px">Улучшения для: <b>' + TKS[sT].n + '</b></div>';
+  boxB.appendChild(makeRow('<b>+1 Броня (' + u.a + '/5)</b>', 'Купить (1)', p < 1 || u.a >= 5, function() { buy('a'); }, null));
+  boxB.appendChild(makeRow('<b>Гусеница x2 (' + u.t + '/1)</b>', 'Купить (1)', p < 1 || u.t >= 1, function() { buy('t'); }, null));
+  boxB.appendChild(makeRow('<b>Перезарядка x1.5 (' + u.r + '/1)</b>', 'Купить (1)', p < 1 || u.r >= 1, function() { buy('r'); }, null));
+}
+
+function buy(k) {
+  if (pts() < 1) return;
+  var u = ud.up[sT];
+  if (k === 'a' && u.a < 5) { u.a++; ud.sp++; }
+  if (k === 't' && u.t < 1) { u.t++; ud.sp++; }
+  if (k === 'r' && u.r < 1) { u.r++; ud.sp++; }
+  sv(); rShop();
+}
+
+function opAch() {
+  var boxA = document.getElementById('aB');
+  boxA.innerHTML = '';
+  for (var i = 0; i < AC.length; i++) {
+    var a = AC[i];
+    var c = ud.st[a.s] || 0;
+    var row = makeRow('<b>' + a.t + '</b> - ' + a.d, Math.min(c, a.g) + '/' + a.g, true, null, c >= a.g ? '#3fb950' : '#8b949e');
+    if (c >= a.g) row.classList.add('done');
+    boxA.appendChild(row);
+  }
+  shM('mAch');
+}
 var cv = document.getElementById('cvs');
 var cx = cv.getContext('2d');
 function rs() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
@@ -432,12 +548,7 @@ rs();
 var METER = 55;
 var W = 2800, H = 2000;
 var run = 0, lT = 0, pl = null;
-var en = new Array();
-var al = new Array();
-var bl = new Array();
-var ob = new Array();
-var tx = new Array();
-var caps = new Array();
+var en = new Array(), al = new Array(), bl = new Array(), ob = new Array(), tx = new Array(), caps = new Array();
 var spT = 0, elT = 0, rf = 0, rdT = 0, hlCd = 0, sk = 0;
 var domScore = 0, domTick = 0;
 var ks = {};
@@ -498,7 +609,6 @@ function go() {
   var mh = t.hp + u.a;
   var hasRam = (ud.ramOwned && ud.ramTank === cf.tk);
 
-  // Засчитываем бой за ИС-3
   if (cf.tk === 'is3') {
     ud.st.is3battles = (ud.st.is3battles || 0) + 1;
     sv();
@@ -582,7 +692,6 @@ function fPl() {
   }
   if (pl.rc > 0) return;
   pl.rc = pl.rm;
-  // Только КВ-2 имеет 100% БК и фугас 3м; ИС-1 теперь как ИС-2 (1/3 ХП, 10% БК)
   aBl(pl.x, pl.y, pl.ta, 'p', 's', 100 / pl.st, (pl.kind === 'kv2'));
 }
 
@@ -606,7 +715,30 @@ function zn(tk, bx, by) {
   var dx = bx - tk.x, dy = by - tk.y, c = Math.cos(-tk.a), s = Math.sin(-tk.a);
   var lx = dx * c - dy * s, ly = dx * s + dy * c;
   if (Math.abs(lx) > tk.w / 2 + 6 || Math.abs(ly) > tk.h / 2 + 6) return null;
-  if (Math.hypot(lx,```html
+  if (Math.hypot(lx, ly) <= 13) return 'tur';
+  if (Math.abs(ly) >= tk.h / 2 - (tk.h / 2 * 0.36) / 1.5) return 'trk';
+  return 'hul';
+}
+
+function kv2Splash(bx, by, directEnemy) {
+  var rad3m = 3 * METER;
+  for (var j = en.length - 1; j >= 0; j--) {
+    var other = en.at(j);
+    if (other === directEnemy) continue;
+    if (Math.hypot(other.x - bx, other.y - by) <= rad3m) {
+      other.hp -= other.mh * 0.5;
+      aTx(other.x, other.y - 25, 'ФУГАС -50% ХП!', '#ffa657');
+      if (other.hp <= 0) klE(j);
+    }
+  }
+}
+
+function lp(n) {
+  if (!run) return;
+  var dt = Math.min(0.05, (n - lT) / 1000);
+  lT = n; upd(dt); drw();
+  requestAnimationFrame(lp);
+}
 function upd(dt) {
   elT += dt;
   if (cf.md === 'hold') {
@@ -697,7 +829,6 @@ function upd(dt) {
     pl.ta = Math.atan2(my - cv.height / 2, mx - cv.width / 2);
   } else pl.ta = pl.a;
 
-  // Проверка Боевого Тарана при касании врага
   if (pl.hasRam && pl.ramCd <= 0) {
     var ramX = pl.x + Math.cos(pl.a) * 32;
     var ramY = pl.y + Math.sin(pl.a) * 32;
@@ -726,7 +857,6 @@ function upd(dt) {
       a.rl -= dt; if (a.rl <= 0) { a.rl = 1.6; aBl(a.x, a.y, a.ta, 'p', 's', 50, false); }
     }
   }
-
   for (var i = en.length - 1; i >= 0; i--) {
     var e = en.at(i);
     if (e.ft > 0) {
@@ -773,7 +903,6 @@ function upd(dt) {
       var z = zn(pl, b.x, b.y);
       if (z) {
         bl.splice(i, 1);
-        // Шанс непробития брони (рикошета) в зону пробития (корпус/башня) для ИС-3 (25%), ИС-4 (10%), ИС-5 (40%)
         if (b.k === 's' && z !== 'trk' && pl.bounce > 0 && Math.random() < pl.bounce) {
           aTx(pl.x, pl.y - 28, 'НЕ ПРОБИЛ!', '#58a6ff');
           continue;
@@ -834,6 +963,62 @@ function drw() {
   var x = pl.x - cv.width / 2, y = pl.y - cv.height / 2;
   cx.fillStyle = cf.mp === 'city' ? '#33363b' : (cf.mp === 'desert' ? '#7c6544' : '#2b3a24');
   cx.fillRect(0, 0, cv.width, cv.height);
-  </script>
-  </body>
-  </html>
+  cx.save(); cx.translate(-x, -y);
+  cx.strokeStyle = '#da3633'; cx.lineWidth = 6; cx.strokeRect(0, 0, W, H);
+
+  for (var i = 0; i < caps.length; i++) {
+    var cp = caps.at(i);
+    cx.beginPath(); cx.arc(cp.x, cp.y, cp.r, 0, Math.PI * 2);
+    cx.fillStyle = cp.captured ? 'rgba(218, 54, 51, 0.18)' : 'rgba(255, 255, 255, 0.08)';
+    cx.fill(); cx.lineWidth = 3; cx.strokeStyle = cp.captured ? '#da3633' : '#f0b90b'; cx.stroke();
+    cx.fillStyle = '#e6edf3'; cx.fillRect(cp.x - 2, cp.y - 45, 4, 45);
+    if (cp.captured) { cx.fillStyle = '#da3633'; cx.fillRect(cp.x + 2, cp.y - 45, 32, 20); }
+    else if (cp.prog > 0) { cx.fillStyle = '#f0b90b'; cx.font = 'bold 14px Arial'; cx.textAlign = 'center'; cx.fillText('Захват: ' + Math.floor(cp.prog * 10) + '%', cp.x, cp.y - 52); }
+    cx.fillStyle = '#fff'; cx.font = 'bold 16px Arial'; cx.textAlign = 'center'; cx.fillText('Точка ' + cp.name, cp.x, cp.y + 18);
+  }
+
+  for (var i = 0; i < ob.length; i++) { var o = ob.at(i); cx.fillStyle = '#4a5248'; cx.fillRect(o.x, o.y, o.w, o.h); }
+  for (var i = 0; i < al.length; i++) dTk(al.at(i), '#2f6f9f', 'Союзник', 0, 'none', false);
+  for (var i = 0; i < en.length; i++) dTk(en.at(i), cf.fc === 'nato' ? '#8c6d46' : '#585c61', en.at(i).nm, 1, 'none', false);
+  dTk(pl, pl.c, TKS[cf.tk].n, 0, pl.camo, pl.hasRam);
+
+  for (var i = 0; i < bl.length; i++) {
+    var b = bl.at(i); cx.beginPath(); cx.fillStyle = b.kv2 ? '#ff7b72' : (b.k === 'm' ? '#f0b90b' : '#fff');
+    cx.arc(b.x, b.y, b.kv2 ? 8 : (b.k === 'm' ? 2.5 : 5), 0, Math.PI * 2); cx.fill();
+  }
+  cx.font = 'bold 14px Arial'; cx.textAlign = 'center';
+  for (var i = 0; i < tx.length; i++) { var ti = tx.at(i); cx.fillStyle = ti.c; cx.fillText(ti.t, ti.x, ti.y); }
+  cx.restore();
+}
+
+function dTk(t, c, l, b, camoId, showRam) {
+  cx.save(); cx.translate(t.x, t.y);
+  if (b) { cx.fillStyle = '#111'; cx.fillRect(-25, -34, 50, 6); cx.fillStyle = t.ft > 0 ? '#ffa657' : '#da3633'; cx.fillRect(-25, -34, 50 * Math.max(0, t.hp / t.mh), 6); }
+  cx.fillStyle = '#fff'; cx.font = '11px Arial'; cx.textAlign = 'center'; cx.fillText(l, 0, -38);
+  cx.rotate(t.a);
+  var th = (t.h * 0.36) / 1.5;
+  cx.fillStyle = t.tt > 0 ? '#da3633' : '#1b1f23';
+  cx.fillRect(-t.w / 2, -t.h / 2, t.w, th); cx.fillRect(-t.w / 2, t.h / 2 - th, t.w, th);
+  var hx = -t.w / 2 + 2, hy = -t.h / 2 + th, hw = t.w - 4, hh = t.h - th * 2;
+  cx.fillStyle = c; cx.fillRect(hx, hy, hw, hh);
+  if (camoId && camoId !== 'none') {
+    if (camoId === 'forest') { cx.fillStyle = '#1d3315'; cx.fillRect(hx + 6, hy, 8, hh); cx.fillRect(hx + 24, hy, 9, hh); cx.fillRect(hx + 40, hy, 6, hh); }
+    else if (camoId === 'winter') { cx.fillStyle = '#e6edf3'; cx.fillRect(hx + 4, hy + 3, 12, 8); cx.fillRect(hx + 22, hy + hh - 11, 14, 8); cx.fillRect(hx + 36, hy + 4, 10, 9); }
+    else if (camoId === 'desert') { cx.fillStyle = '#c9a66b'; cx.beginPath(); cx.arc(hx + 14, hy + 9, 6, 0, Math.PI * 2); cx.fill(); cx.beginPath(); cx.arc(hx + 35, hy + hh - 8, 7, 0, Math.PI * 2); cx.fill(); }
+    else if (camoId === 'tiger') { cx.fillStyle = '#f0883e'; cx.fillRect(hx + 5, hy + 2, 6, hh - 4); cx.fillRect(hx + 18, hy + 2, 6, hh - 4); cx.fillRect(hx + 31, hy + 2, 6, hh - 4); cx.fillRect(hx + 43, hy + 2, 5, hh - 4); }
+  }
+  if (showRam) {
+    cx.fillStyle = '#da3633';
+    cx.fillRect(t.w / 2, -t.h / 2 + 2, 7, t.h - 4);
+  }
+  cx.rotate(t.ta - t.a);
+  cx.fillStyle = '#1f2428'; cx.fillRect(0, -3.5, 34, 7);
+  cx.beginPath(); cx.fillStyle = c; cx.arc(0, 0, 13, 0, Math.PI * 2); cx.fill();
+  cx.restore();
+}
+
+loadSavedSession();
+updM();
+</script>
+</body>
+</html>
